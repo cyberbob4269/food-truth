@@ -5,8 +5,12 @@ const { sendRestoreEmail } = require('./_lib/email');
 
 const GENERIC = {
   ok: true,
-  message: 'If that email has a Food Truth purchase, we sent a restore code.'
+  message: 'If that email has a Food Truth purchase, we sent a restore link.'
 };
+
+function newRestoreToken() {
+  return crypto.randomBytes(32).toString('base64url');
+}
 
 module.exports = async function handler(req, res) {
   if (handleOptions(req, res)) return;
@@ -21,22 +25,24 @@ module.exports = async function handler(req, res) {
 
   const email = String(body.email || '').trim().toLowerCase();
   const nonce = crypto.randomBytes(16).toString('hex');
-  const decoyCode = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
-  let code = decoyCode;
+  const decoyToken = newRestoreToken();
+  let token = decoyToken;
   let sid = '';
+  let shouldEmail = false;
 
   const stripe = stripeClient();
   if (stripe && process.env.FOODTRUTH_UNLOCK_HMAC_SECRET && email.includes('@')) {
     try {
       const session = await findPaidFoodTruthSessionByEmail(stripe, email);
       if (session) {
-        code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
+        token = newRestoreToken();
         sid = session.id;
-        await sendRestoreEmail(email, code);
+        shouldEmail = true;
       }
     } catch (_) {
-      code = decoyCode;
+      token = decoyToken;
       sid = '';
+      shouldEmail = false;
     }
   }
 
@@ -46,12 +52,22 @@ module.exports = async function handler(req, res) {
       typ: 'restore',
       email,
       nonce,
-      codeMac: restoreCodeMac(email, code, nonce),
+      codeMac: restoreCodeMac(email, token, nonce),
       sid,
       exp: Date.now() + 15 * 60 * 1000
     });
   } catch (_) {
     challenge = '';
+    shouldEmail = false;
   }
+
+  if (shouldEmail && challenge) {
+    try {
+      await sendRestoreEmail(email, token, challenge);
+    } catch (_) {
+      // Keep the public response identical if mail delivery fails.
+    }
+  }
+
   return send(res, 200, { ...GENERIC, challenge });
 };

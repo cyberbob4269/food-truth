@@ -4238,6 +4238,25 @@ async function applyUnlockFromUrl() {
     }
   } catch (_) {}
 }
+async function applyRestoreFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const email = String(params.get('restore_email') || '').trim();
+  const token = String(params.get('restore_token') || '').trim();
+  const challenge = String(params.get('restore_challenge') || '').trim();
+  if (!email && !token && !challenge) return;
+  params.delete('restore_email');
+  params.delete('restore_token');
+  params.delete('restore_challenge');
+  const clean = window.location.pathname + (params.toString() ? '?' + params.toString() : '') + window.location.hash;
+  history.replaceState(null, '', clean);
+  if (!email || !token || !challenge) return;
+  try {
+    const result = await apiPost('/api/restore-verify', { email, token, challenge });
+    if (result.ok && result.data.token && applyPaidCatalog(result.data.catalog)) {
+      setUnlockToken(result.data.token);
+    }
+  } catch (_) {}
+}
 async function restoreExistingUnlock() {
   const token = getUnlockToken();
   if (!token) return;
@@ -4453,6 +4472,7 @@ function refreshCounts() {
 
 async function init() {
   await applyUnlockFromUrl();
+  await applyRestoreFromUrl();
   await restoreExistingUnlock();
   buildSearchIndex();
   refreshCounts();
@@ -5093,13 +5113,13 @@ function openPaywallModal(p) {
       <p style="font-size:1rem;color:#cbd5e1;margin-top:.75rem;text-align:center">Free staples: eggs, butter, milk, bread, cheddar</p>
       <div style="margin-top:1.1rem;padding-top:1rem;border-top:1px solid #2a2d3e">
         <h3 style="font-size:1.05rem;color:#fff;margin-bottom:.45rem">Already paid? Restore on this device</h3>
-        <p id="restoreStatus" role="status" style="font-size:1rem;color:#cbd5e1;margin-bottom:.7rem">Enter the email used at checkout. If it matches a purchase, we will send a 6-digit code.</p>
+        <p id="restoreStatus" role="status" style="font-size:1rem;color:#cbd5e1;margin-bottom:.7rem">Enter the email used at checkout. If it matches a purchase, we will send a restore link.</p>
         <label for="restoreEmail" style="display:block;font-size:1rem;color:#e2e8f0;margin-bottom:.3rem">Purchase email</label>
         <input id="restoreEmail" type="email" autocomplete="email" style="width:100%;box-sizing:border-box;background:#09090f;border:1px solid #64748b;color:#e2e8f0;border-radius:.65rem;padding:.75rem .8rem;font-size:1.05rem;margin-bottom:.7rem"/>
-        <button id="restoreRequestBtn" type="button" style="width:100%;background:#1e293b;color:#e2e8f0;border:1px solid #64748b;border-radius:.75rem;padding:.8rem 1rem;font-size:1.05rem;font-weight:700;cursor:pointer">Send restore code</button>
-        <label for="restoreCode" style="display:block;font-size:1rem;color:#e2e8f0;margin:.8rem 0 .3rem">6-digit code</label>
-        <input id="restoreCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" style="width:100%;box-sizing:border-box;background:#09090f;border:1px solid #64748b;color:#e2e8f0;border-radius:.65rem;padding:.75rem .8rem;font-size:1.05rem;margin-bottom:.7rem"/>
-        <button id="restoreVerifyBtn" type="button" style="width:100%;background:#14532d;color:#fff;border:1px solid #16a34a;border-radius:.75rem;padding:.8rem 1rem;font-size:1.05rem;font-weight:700;cursor:pointer">Verify code and unlock</button>
+        <button id="restoreRequestBtn" type="button" style="width:100%;background:#1e293b;color:#e2e8f0;border:1px solid #64748b;border-radius:.75rem;padding:.8rem 1rem;font-size:1.05rem;font-weight:700;cursor:pointer">Send restore link</button>
+        <label for="restoreCode" style="display:block;font-size:1rem;color:#e2e8f0;margin:.8rem 0 .3rem">Restore token from the email</label>
+        <input id="restoreCode" type="text" autocomplete="off" spellcheck="false" style="width:100%;box-sizing:border-box;background:#09090f;border:1px solid #64748b;color:#e2e8f0;border-radius:.65rem;padding:.75rem .8rem;font-size:1.05rem;margin-bottom:.7rem"/>
+        <button id="restoreVerifyBtn" type="button" style="width:100%;background:#14532d;color:#fff;border:1px solid #16a34a;border-radius:.75rem;padding:.8rem 1rem;font-size:1.05rem;font-weight:700;cursor:pointer">Verify token and unlock</button>
       </div>
     </div>`;
   const modal = document.getElementById('prodModal');
@@ -5113,18 +5133,18 @@ function openPaywallModal(p) {
     try {
       const result = await apiPost('/api/restore-request', { email });
       restoreChallenge = result.data.challenge || '';
-      status.textContent = result.data.message || result.data.error || 'If that email has a Food Truth purchase, we sent a restore code.';
+      status.textContent = result.data.message || result.data.error || 'If that email has a Food Truth purchase, we sent a restore link.';
     } catch (_) {
       status.textContent = 'Restore is unavailable until the unlock server is configured.';
     }
   });
   document.getElementById('restoreVerifyBtn').addEventListener('click', async () => {
     const email = document.getElementById('restoreEmail').value.trim();
-    const code = document.getElementById('restoreCode').value.trim();
+    const token = document.getElementById('restoreCode').value.trim();
     const status = document.getElementById('restoreStatus');
-    status.textContent = 'Checking restore code…';
+    status.textContent = 'Checking restore token…';
     try {
-      const result = await apiPost('/api/restore-verify', { email, code, challenge: restoreChallenge });
+      const result = await apiPost('/api/restore-verify', { email, token, challenge: restoreChallenge });
       if (result.ok && result.data.token && applyPaidCatalog(result.data.catalog)) {
         setUnlockToken(result.data.token);
         closeModal();
@@ -5134,7 +5154,7 @@ function openPaywallModal(p) {
         render();
         return;
       }
-      status.textContent = result.data.error || 'That code could not be verified';
+      status.textContent = result.data.error || 'That restore link could not be verified';
     } catch (_) {
       status.textContent = 'Restore is unavailable until the unlock server is configured.';
     }
@@ -5288,7 +5308,7 @@ const LEGAL_COPY = {
   privacy: {
     title: 'Privacy',
     html: `<p>After Stripe confirms a paid checkout, Food Truth stores a signed unlock token in this browser’s <code>localStorage</code>. The token stays on this device until you restore the purchase elsewhere or clear site data.</p>
-      <p style="margin-top:.8rem">Payments are handled by Stripe. Food Truth does not take card details on this site. A restore request sends a short-lived code to the purchase email.</p>
+      <p style="margin-top:.8rem">Payments are handled by Stripe. Food Truth does not take card details on this site. A restore request sends a short-lived restore link to the purchase email.</p>
       <p style="margin-top:.8rem">This site does not use advertising trackers.</p>`
   },
   terms: {

@@ -1,9 +1,28 @@
 const nodemailer = require('nodemailer');
 
-async function sendRestoreEmail(to, code) {
+function restoreAppUrl() {
+  return String(process.env.FOODTRUTH_APP_URL || 'https://cyberbob4269.github.io/food-truth/').replace(/\/?$/, '/');
+}
+
+function restoreLink(email, token, challenge) {
+  const url = new URL(restoreAppUrl());
+  url.searchParams.set('restore_email', email);
+  url.searchParams.set('restore_token', token);
+  url.searchParams.set('restore_challenge', challenge);
+  return url.toString();
+}
+
+async function sendRestoreEmail(to, token, challenge) {
   const from = process.env.FOODTRUTH_RESTORE_FROM_EMAIL;
-  const subject = 'Your Food Truth restore code';
-  const text = `Your Food Truth restore code is ${code}. It expires in 15 minutes. If you did not ask for this, you can ignore this email.`;
+  const link = restoreLink(to, token, challenge);
+  const subject = 'Your Food Truth restore link';
+  const text = [
+    'Use this single-use link to restore Food Truth on this device:',
+    link,
+    '',
+    `Or paste this restore token: ${token}`,
+    'The link expires in 15 minutes. If you did not ask for this, you can ignore this email.'
+  ].join('\n');
   if (!from) throw new Error('email is not configured');
 
   if (process.env.RESEND_API_KEY) {
@@ -36,4 +55,4 @@ async function sendRestoreEmail(to, code) {
   throw new Error('email is not configured');
 }
 
-module.exports = { sendRestoreEmail };
+module.exports = { sendRestoreEmail, restoreLink, restoreAppUrl };
