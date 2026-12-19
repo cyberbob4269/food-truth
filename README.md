@@ -19,7 +19,7 @@ Purchase via Stripe; also listed on the [Netwrx Solutions shop](https://shop.net
 
 The public app lives in `index.html`. Free staple categories stay in that file. Paid verdicts are served only by the authenticated API under `api/`, which is meant for Vercel. Set `FOODTRUTH_API_BASE` in `index.html` to the Vercel origin when the page itself is hosted on GitHub Pages.
 
-Restore uses a single-use email link with a long token. Optional shared storage for the per-challenge attempt limit: `KV_REST_API_URL` and `KV_REST_API_TOKEN`, or `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`. Optional `FOODTRUTH_APP_URL` sets the restore-link origin.
+Restore uses a single-use email link. The link prefers the request origin when that origin is allowed, so GitHub Pages and same-origin Vercel both work. Optional `FOODTRUTH_APP_URL` overrides that origin. GitHub Pages restore still calls the configured `FOODTRUTH_API_BASE`. Optional shared storage for the per-challenge attempt limit: `KV_REST_API_URL` and `KV_REST_API_TOKEN`, or `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`.
 
 GitHub Pages currently publishes the repository root. Do not merge the API catalog onto the live Pages site until Pages is configured not to publish `api/`.
 

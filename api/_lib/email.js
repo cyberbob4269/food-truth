@@ -1,26 +1,53 @@
 const nodemailer = require('nodemailer');
+const { isAllowedOrigin } = require('./http');
 
-function restoreAppUrl() {
-  return String(process.env.FOODTRUTH_APP_URL || 'https://cyberbob4269.github.io/food-truth/').replace(/\/?$/, '/');
+const PAGES_APP_URL = 'https://cyberbob4269.github.io/food-truth/';
+
+function normalizeAppUrl(value) {
+  return String(value || '').trim().replace(/\/?$/, '/');
 }
 
-function restoreLink(email, token, challenge) {
-  const url = new URL(restoreAppUrl());
+function restoreAppUrl(req) {
+  const override = String(process.env.FOODTRUTH_APP_URL || '').trim();
+  if (override) return normalizeAppUrl(override);
+
+  const origin = String(req?.headers?.origin || '').trim();
+  if (origin && req && isAllowedOrigin(req)) {
+    try {
+      const url = new URL(origin);
+      if (url.hostname === 'cyberbob4269.github.io') return PAGES_APP_URL;
+      return `${url.origin}/`;
+    } catch (_) {}
+  }
+
+  const host = String(req?.headers?.host || '').trim();
+  if (!origin && host) {
+    if (host === 'cyberbob4269.github.io') return PAGES_APP_URL;
+    const protoHeader = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim();
+    const proto = protoHeader === 'http' || protoHeader === 'https' ? protoHeader : 'https';
+    return `${proto}://${host}/`;
+  }
+
+  return PAGES_APP_URL;
+}
+
+function restoreLink(email, token, challenge, req) {
+  const url = new URL(restoreAppUrl(req));
   url.searchParams.set('restore_email', email);
   url.searchParams.set('restore_token', token);
   url.searchParams.set('restore_challenge', challenge);
   return url.toString();
 }
 
-async function sendRestoreEmail(to, token, challenge) {
+async function sendRestoreEmail(to, token, challenge, req) {
   const from = process.env.FOODTRUTH_RESTORE_FROM_EMAIL;
-  const link = restoreLink(to, token, challenge);
+  const link = restoreLink(to, token, challenge, req);
   const subject = 'Your Food Truth restore link';
   const text = [
-    'Use this single-use link to restore Food Truth on this device:',
+    'Open this single-use restore link to unlock Food Truth on this device:',
     link,
     '',
-    `Or paste this restore token: ${token}`,
+    'If the link does not open, paste the full restore link into Food Truth. A token on its own is not enough.',
     'The link expires in 15 minutes. If you did not ask for this, you can ignore this email.'
   ].join('\n');
   if (!from) throw new Error('email is not configured');

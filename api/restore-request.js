@@ -63,7 +63,7 @@ module.exports = async function handler(req, res) {
 
   if (shouldEmail && challenge) {
     try {
-      await sendRestoreEmail(email, token, challenge);
+      await sendRestoreEmail(email, token, challenge, req);
     } catch (_) {
       // Keep the public response identical if mail delivery fails.
     }

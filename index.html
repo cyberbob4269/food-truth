@@ -4137,6 +4137,8 @@ let searchCacheResults = [];
 const FREE_CAT_ORDER = ['eggs','butter','dairy-milk','bread','cheddar'];
 const FREE_CAT_IDS = new Set(FREE_CAT_ORDER);
 const UNLOCK_STORAGE_KEY = 'foodtruth_unlock_token';
+const RESTORE_CHALLENGE_KEY = 'foodtruth_restore_challenge';
+const RESTORE_EMAIL_KEY = 'foodtruth_restore_email';
 // Same-origin when the app and API are hosted together on Vercel.
 // For GitHub Pages, set this to the Vercel deployment origin, with no trailing slash.
 const FOODTRUTH_API_BASE = '';
@@ -4238,24 +4240,76 @@ async function applyUnlockFromUrl() {
     }
   } catch (_) {}
 }
+function saveRestoreRequest(email, challenge) {
+  try {
+    if (email) localStorage.setItem(RESTORE_EMAIL_KEY, email);
+    if (challenge) localStorage.setItem(RESTORE_CHALLENGE_KEY, challenge);
+  } catch (_) {}
+}
+function readRestoreChallenge() {
+  try { return localStorage.getItem(RESTORE_CHALLENGE_KEY) || ''; } catch (_) { return ''; }
+}
+function readRestoreEmail() {
+  try { return localStorage.getItem(RESTORE_EMAIL_KEY) || ''; } catch (_) { return ''; }
+}
+function clearRestoreRequest() {
+  try {
+    localStorage.removeItem(RESTORE_CHALLENGE_KEY);
+    localStorage.removeItem(RESTORE_EMAIL_KEY);
+  } catch (_) {}
+}
+function parseRestorePaste(raw, fallbackEmail, fallbackChallenge) {
+  const value = String(raw || '').trim();
+  try {
+    const url = new URL(value);
+    return {
+      email: String(url.searchParams.get('restore_email') || fallbackEmail || '').trim(),
+      token: String(url.searchParams.get('restore_token') || '').trim(),
+      challenge: String(url.searchParams.get('restore_challenge') || fallbackChallenge || '').trim()
+    };
+  } catch (_) {
+    return {
+      email: String(fallbackEmail || '').trim(),
+      token: value,
+      challenge: String(fallbackChallenge || '').trim()
+    };
+  }
+}
+function showRestoreStatus(message) {
+  const locked = ALL.find(p => !canViewProduct(p));
+  if (locked) openPaywallModal(locked);
+  const status = document.getElementById('restoreStatus');
+  if (status) {
+    status.textContent = message;
+    status.focus?.();
+  }
+}
 async function applyRestoreFromUrl() {
   const params = new URLSearchParams(window.location.search);
   const email = String(params.get('restore_email') || '').trim();
   const token = String(params.get('restore_token') || '').trim();
   const challenge = String(params.get('restore_challenge') || '').trim();
-  if (!email && !token && !challenge) return;
+  if (!email && !token && !challenge) return null;
   params.delete('restore_email');
   params.delete('restore_token');
   params.delete('restore_challenge');
   const clean = window.location.pathname + (params.toString() ? '?' + params.toString() : '') + window.location.hash;
   history.replaceState(null, '', clean);
-  if (!email || !token || !challenge) return;
+  if (!email || !token || !challenge) {
+    return { ok: false, message: 'That restore link is incomplete. Request a new restore link and open the full link from the email.' };
+  }
+  saveRestoreRequest(email, challenge);
   try {
     const result = await apiPost('/api/restore-verify', { email, token, challenge });
     if (result.ok && result.data.token && applyPaidCatalog(result.data.catalog)) {
       setUnlockToken(result.data.token);
+      clearRestoreRequest();
+      return { ok: true };
     }
-  } catch (_) {}
+    return { ok: false, message: result.data.error || 'That restore link could not be verified. It may have expired or already been used. Request a new restore link.' };
+  } catch (_) {
+    return { ok: false, message: 'Restore is unavailable until the unlock server is configured.' };
+  }
 }
 async function restoreExistingUnlock() {
   const token = getUnlockToken();
@@ -4472,13 +4526,14 @@ function refreshCounts() {
 
 async function init() {
   await applyUnlockFromUrl();
-  await applyRestoreFromUrl();
+  const restoreResult = await applyRestoreFromUrl();
   await restoreExistingUnlock();
   buildSearchIndex();
   refreshCounts();
   buildCatPills();
   render();
   wireEvents();
+  if (restoreResult && !restoreResult.ok) showRestoreStatus(restoreResult.message);
 }
 
 function buildCatPills() {
@@ -5113,19 +5168,23 @@ function openPaywallModal(p) {
       <p style="font-size:1rem;color:#cbd5e1;margin-top:.75rem;text-align:center">Free staples: eggs, butter, milk, bread, cheddar</p>
       <div style="margin-top:1.1rem;padding-top:1rem;border-top:1px solid #2a2d3e">
         <h3 style="font-size:1.05rem;color:#fff;margin-bottom:.45rem">Already paid? Restore on this device</h3>
-        <p id="restoreStatus" role="status" style="font-size:1rem;color:#cbd5e1;margin-bottom:.7rem">Enter the email used at checkout. If it matches a purchase, we will send a restore link.</p>
+        <p id="restoreStatus" role="status" tabindex="-1" style="font-size:1rem;color:#cbd5e1;margin-bottom:.7rem">Enter the email used at checkout. If it matches a purchase, we will send a restore link. Open that link, or paste the full link below.</p>
         <label for="restoreEmail" style="display:block;font-size:1rem;color:#e2e8f0;margin-bottom:.3rem">Purchase email</label>
         <input id="restoreEmail" type="email" autocomplete="email" style="width:100%;box-sizing:border-box;background:#09090f;border:1px solid #64748b;color:#e2e8f0;border-radius:.65rem;padding:.75rem .8rem;font-size:1.05rem;margin-bottom:.7rem"/>
         <button id="restoreRequestBtn" type="button" style="width:100%;background:#1e293b;color:#e2e8f0;border:1px solid #64748b;border-radius:.75rem;padding:.8rem 1rem;font-size:1.05rem;font-weight:700;cursor:pointer">Send restore link</button>
-        <label for="restoreCode" style="display:block;font-size:1rem;color:#e2e8f0;margin:.8rem 0 .3rem">Restore token from the email</label>
+        <label for="restoreCode" style="display:block;font-size:1rem;color:#e2e8f0;margin:.8rem 0 .3rem">Full restore link from the email</label>
         <input id="restoreCode" type="text" autocomplete="off" spellcheck="false" style="width:100%;box-sizing:border-box;background:#09090f;border:1px solid #64748b;color:#e2e8f0;border-radius:.65rem;padding:.75rem .8rem;font-size:1.05rem;margin-bottom:.7rem"/>
-        <button id="restoreVerifyBtn" type="button" style="width:100%;background:#14532d;color:#fff;border:1px solid #16a34a;border-radius:.75rem;padding:.8rem 1rem;font-size:1.05rem;font-weight:700;cursor:pointer">Verify token and unlock</button>
+        <button id="restoreVerifyBtn" type="button" style="width:100%;background:#14532d;color:#fff;border:1px solid #16a34a;border-radius:.75rem;padding:.8rem 1rem;font-size:1.05rem;font-weight:700;cursor:pointer">Verify restore link and unlock</button>
       </div>
     </div>`;
   const modal = document.getElementById('prodModal');
   document.getElementById('closeProd').addEventListener('click', closeModal);
   document.getElementById('payUnlockBtn').addEventListener('click', goToCheckout);
-  let restoreChallenge = '';
+  let restoreChallenge = readRestoreChallenge();
+  const savedEmail = readRestoreEmail();
+  if (savedEmail && !document.getElementById('restoreEmail').value) {
+    document.getElementById('restoreEmail').value = savedEmail;
+  }
   document.getElementById('restoreRequestBtn').addEventListener('click', async () => {
     const email = document.getElementById('restoreEmail').value.trim();
     const status = document.getElementById('restoreStatus');
@@ -5133,20 +5192,29 @@ function openPaywallModal(p) {
     try {
       const result = await apiPost('/api/restore-request', { email });
       restoreChallenge = result.data.challenge || '';
+      saveRestoreRequest(email, restoreChallenge);
       status.textContent = result.data.message || result.data.error || 'If that email has a Food Truth purchase, we sent a restore link.';
     } catch (_) {
       status.textContent = 'Restore is unavailable until the unlock server is configured.';
     }
   });
   document.getElementById('restoreVerifyBtn').addEventListener('click', async () => {
-    const email = document.getElementById('restoreEmail').value.trim();
-    const token = document.getElementById('restoreCode').value.trim();
     const status = document.getElementById('restoreStatus');
-    status.textContent = 'Checking restore token…';
+    const parsed = parseRestorePaste(
+      document.getElementById('restoreCode').value,
+      document.getElementById('restoreEmail').value.trim() || readRestoreEmail(),
+      restoreChallenge || readRestoreChallenge()
+    );
+    if (!parsed.token || !parsed.challenge || !parsed.email) {
+      status.textContent = 'Paste the full restore link from the email. A token on its own cannot unlock this device.';
+      return;
+    }
+    status.textContent = 'Checking restore link…';
     try {
-      const result = await apiPost('/api/restore-verify', { email, token, challenge: restoreChallenge });
+      const result = await apiPost('/api/restore-verify', parsed);
       if (result.ok && result.data.token && applyPaidCatalog(result.data.catalog)) {
         setUnlockToken(result.data.token);
+        clearRestoreRequest();
         closeModal();
         buildSearchIndex();
         refreshCounts();
@@ -5154,7 +5222,7 @@ function openPaywallModal(p) {
         render();
         return;
       }
-      status.textContent = result.data.error || 'That restore link could not be verified';
+      status.textContent = result.data.error || 'That restore link could not be verified. It may have expired or already been used.';
     } catch (_) {
       status.textContent = 'Restore is unavailable until the unlock server is configured.';
     }
