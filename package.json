@@ -1,0 +1,12 @@
+{
+  "name": "food-truth",
+  "private": true,
+  "description": "Food Truth static app and Vercel unlock API",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "nodemailer": "^6.9.16",
+    "stripe": "^17.7.0"
+  }
+}

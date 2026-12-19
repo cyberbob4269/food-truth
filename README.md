@@ -17,7 +17,11 @@ Purchase via Stripe; also listed on the [Netwrx Solutions shop](https://shop.net
 
 ## How it is built
 
-This repository is a **static GitHub Pages site**. The app lives in `index.html` (HTML, CSS, JavaScript, and embedded product data). No build step — Pages serves `index.html` at the repo root.
+The public app lives in `index.html`. Free staple categories stay in that file. Paid verdicts are stored encrypted in `api/_lib/paid-catalog.enc` and decrypted only inside the API with `FOODTRUTH_CATALOG_KEY`. Set `FOODTRUTH_API_BASE` in `index.html` to the Vercel origin when the page itself is hosted on GitHub Pages.
+
+Restore uses a single-use email link. The link prefers the request origin when that origin is allowed, so GitHub Pages and same-origin Vercel both work. Optional `FOODTRUTH_APP_URL` overrides that origin. GitHub Pages restore still calls the configured `FOODTRUTH_API_BASE`. Restore lookups require shared storage: `KV_REST_API_URL` and `KV_REST_API_TOKEN`, or `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`. If that store is missing, restore lookup fails closed and does not query Stripe.
+
+GitHub Pages currently publishes the repository root. Do not merge this branch onto the live Pages site until Pages publishes only the public frontend and no longer serves `api/` or catalogue files. Earlier commits on this branch still contain the plaintext catalogue in git history.
 
 ## Publisher
 
