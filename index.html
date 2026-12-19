@@ -161,8 +161,8 @@
 </footer>
 
 <!-- HOW TO USE MODAL -->
-<div id="howToModal" role="dialog" aria-modal="true" aria-labelledby="howToTitle" style="display:none;position:fixed;inset:0;z-index:60;align-items:center;justify-content:center;padding:1rem;background:rgba(0,0,0,.75);backdrop-filter:blur(6px)">
-  <div style="background:#141720;border:1px solid #2a2d3e;border-radius:1rem;max-width:480px;width:100%;padding:1.5rem;position:relative" class="modal-enter">
+<div id="howToModal" role="dialog" aria-modal="true" aria-labelledby="howToTitle" style="display:none;position:fixed;inset:0;z-index:60;align-items:flex-start;justify-content:center;padding:1rem;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);overflow-y:auto">
+  <div style="background:#141720;border:1px solid #2a2d3e;border-radius:1rem;max-width:480px;width:100%;padding:1.5rem;position:relative;max-height:90vh;overflow:auto;margin:auto" class="modal-enter">
     <button id="closeHowTo" type="button" aria-label="Close how to use" style="position:absolute;top:1rem;right:1rem;background:none;border:none;color:#cbd5e1;cursor:pointer;padding:.2rem">
       <svg style="width:1.2rem;height:1.2rem" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
     </button>
@@ -1660,15 +1660,21 @@ function scoreProduct(p, query) {
     score += best;
   }
 
+  const verdictWords = new Set(['good','healthy','recommended','best','bad','unhealthy','avoid','worst','buy']);
   const goodIntent = tokens.some(t=>['good','healthy','recommended','best'].includes(t));
   const avoidIntent = tokens.some(t=>['bad','unhealthy','avoid','worst'].includes(t));
   const explicitGoodIntent = tokens.some(t=>['good','healthy','recommended'].includes(t));
   const explicitAvoidIntent = tokens.some(t=>['bad','unhealthy','avoid','worst'].includes(t));
-  if (!canViewProduct(p) && (explicitGoodIntent || explicitAvoidIntent || goodIntent || avoidIntent)) return null;
-  if (explicitGoodIntent && !explicitAvoidIntent && p.v !== 'buy') return null;
-  if (explicitAvoidIntent && !explicitGoodIntent && p.v !== 'avoid') return null;
-  if (goodIntent && p.v === 'buy') score += 180;
-  if (avoidIntent && p.v === 'avoid') score += 180;
+  const nameHaystack = `${doc.name} ${doc.brand} ${doc.category}`;
+  const verdictOnlyQuery = tokens.length > 0 && tokens.every(t => verdictWords.has(t));
+  const verdictWordIsJustNameText = tokens.some(t => verdictWords.has(t) && nameHaystack.includes(t));
+  if (!canViewProduct(p) && (goodIntent || avoidIntent) && verdictOnlyQuery && !verdictWordIsJustNameText) return null;
+  if (canViewProduct(p)) {
+    if (explicitGoodIntent && !explicitAvoidIntent && p.v !== 'buy') return null;
+    if (explicitAvoidIntent && !explicitGoodIntent && p.v !== 'avoid') return null;
+    if (goodIntent && p.v === 'buy') score += 180;
+    if (avoidIntent && p.v === 'avoid') score += 180;
+  }
   return score;
 }
 
@@ -1900,10 +1906,12 @@ function openDialog(modal, focusEl) {
 }
 
 function closeDialog(modal) {
+  if (!modal || modal.style.display !== 'flex') return;
   modal.style.display = 'none';
   if (![...document.querySelectorAll('[role="dialog"]')].some(d => d.style.display === 'flex')) {
     document.body.style.overflow = '';
     lastFocusEl?.focus?.();
+    lastFocusEl = null;
   }
 }
 
@@ -2247,7 +2255,7 @@ function wireEvents() {
     const openModalEl = [...document.querySelectorAll('[role="dialog"]')].find(d => d.style.display === 'flex');
     if (openModalEl) trapFocus(e, openModalEl);
     const typing = ['INPUT','TEXTAREA'].includes(e.target?.tagName) || e.target?.isContentEditable;
-    if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !typing)) {
+    if (!openModalEl && (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !typing))) {
       e.preventDefault();
       si.focus();
       si.select();
@@ -2258,7 +2266,7 @@ function wireEvents() {
       hideSearchSuggestions();
       if (document.getElementById('legalModal').style.display === 'flex') closeLegal();
       else if (document.getElementById('howToModal').style.display === 'flex') closeHowTo();
-      else closeModal();
+      else if (document.getElementById('prodModal').style.display === 'flex') closeModal();
     }
   });
 }
