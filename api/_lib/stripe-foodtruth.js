@@ -17,14 +17,29 @@ function lineMatchesFoodTruth(item) {
 
 const DISPUTE_ALLOWS_UNLOCK = new Set(['won', 'warning_closed']);
 
-async function disputeBlocksUnlock(stripe, charge) {
-  if (!charge.disputed && !charge.dispute) return false;
-  let dispute = charge.dispute;
-  if (!dispute) return true;
-  if (typeof dispute === 'string') {
-    dispute = await stripe.disputes.retrieve(dispute);
+async function listChargeDisputes(stripe, charge, paymentIntentId) {
+  const disputes = [];
+  let startingAfter;
+  for (;;) {
+    const params = { limit: 100 };
+    if (charge.id) params.charge = charge.id;
+    else if (paymentIntentId) params.payment_intent = paymentIntentId;
+    else return null;
+    if (startingAfter) params.starting_after = startingAfter;
+    const page = await stripe.disputes.list(params);
+    const batch = page?.data || [];
+    disputes.push(...batch);
+    if (!page?.has_more || !batch.length) break;
+    startingAfter = batch[batch.length - 1].id;
   }
-  return !DISPUTE_ALLOWS_UNLOCK.has(dispute?.status);
+  return disputes;
+}
+
+async function disputeBlocksUnlock(stripe, charge, paymentIntentId) {
+  if (!charge.disputed) return false;
+  const disputes = await listChargeDisputes(stripe, charge, paymentIntentId);
+  if (!disputes || !disputes.length) return true;
+  return disputes.some((dispute) => !DISPUTE_ALLOWS_UNLOCK.has(dispute?.status));
 }
 
 async function paymentStillValid(stripe, session) {
@@ -32,11 +47,11 @@ async function paymentStillValid(stripe, session) {
     ? session.payment_intent
     : session.payment_intent?.id;
   if (!paymentIntentId) return false;
-  const intent = await stripe.paymentIntents.retrieve(paymentIntentId, { expand: ['latest_charge.dispute'] });
+  const intent = await stripe.paymentIntents.retrieve(paymentIntentId, { expand: ['latest_charge'] });
   const charge = intent.latest_charge;
   if (!charge || typeof charge === 'string') return false;
   if (charge.refunded || Number(charge.amount_refunded || 0) > 0) return false;
-  if (await disputeBlocksUnlock(stripe, charge)) return false;
+  if (await disputeBlocksUnlock(stripe, charge, paymentIntentId)) return false;
   if (charge.status && charge.status !== 'succeeded') return false;
   return true;
 }
