@@ -3,7 +3,6 @@ const crypto = require('crypto');
 const RESTORE_ATTEMPT_LIMIT = 5;
 const RESTORE_LOOKUP_WINDOW_SEC = 15 * 60;
 const RESTORE_LOOKUP_EMAIL_LIMIT = 3;
-const RESTORE_LOOKUP_GLOBAL_LIMIT = 40;
 
 const memory = new Map();
 
@@ -100,17 +99,23 @@ async function consumeRestoreChallenge(nonce, exp) {
   return set === 'OK';
 }
 
+async function ensureLookupExpiry(config, key) {
+  const ttl = Number(await redisCommand(config, ['TTL', key]));
+  if (!Number.isFinite(ttl) || ttl < 0) {
+    await redisCommand(config, ['EXPIRE', key, RESTORE_LOOKUP_WINDOW_SEC]);
+  }
+}
+
 async function allowRestoreLookup(email) {
   const config = redisConfig();
   if (!config) return false;
-  const emailHash = crypto.createHash('sha256').update(String(email || '')).digest('hex');
+  const normalised = String(email || '').trim().toLowerCase();
+  if (!normalised.includes('@')) return false;
+  const emailHash = crypto.createHash('sha256').update(normalised).digest('hex');
   const emailKey = `foodtruth:restore:lookup:email:${emailHash}`;
-  const globalKey = 'foodtruth:restore:lookup:global';
   const emailCount = Number(await redisCommand(config, ['INCR', emailKey]) || 0);
-  if (emailCount === 1) await redisCommand(config, ['EXPIRE', emailKey, RESTORE_LOOKUP_WINDOW_SEC]);
-  const globalCount = Number(await redisCommand(config, ['INCR', globalKey]) || 0);
-  if (globalCount === 1) await redisCommand(config, ['EXPIRE', globalKey, RESTORE_LOOKUP_WINDOW_SEC]);
-  return emailCount <= RESTORE_LOOKUP_EMAIL_LIMIT && globalCount <= RESTORE_LOOKUP_GLOBAL_LIMIT;
+  await ensureLookupExpiry(config, emailKey);
+  return emailCount <= RESTORE_LOOKUP_EMAIL_LIMIT;
 }
 
 function resetRestoreStoreForTests() {

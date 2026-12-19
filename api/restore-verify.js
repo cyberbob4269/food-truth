@@ -50,16 +50,16 @@ module.exports = async function handler(req, res) {
     return send(res, 401, FAIL);
   }
 
+  let paid;
+  try { paid = loadPaidCatalog(); }
+  catch (_) { return send(res, 503, { error: 'Unlock verification is not configured' }); }
+
   try {
     const consumed = await consumeRestoreChallenge(payload.nonce, payload.exp);
     if (!consumed) return send(res, 401, FAIL);
   } catch (_) {
     return send(res, 503, { error: 'Restore verification is temporarily unavailable' });
   }
-
-  let paid;
-  try { paid = loadPaidCatalog(); }
-  catch (_) { return send(res, 503, { error: 'Unlock verification is not configured' }); }
 
   const unlock = signPayload({
     typ: 'unlock',

@@ -28,7 +28,9 @@ module.exports = async function handler(req, res) {
   let shouldEmail = false;
 
   let lookupAllowed = false;
-  try { lookupAllowed = await allowRestoreLookup(email); } catch (_) { lookupAllowed = false; }
+  if (email.includes('@')) {
+    try { lookupAllowed = await allowRestoreLookup(email); } catch (_) { lookupAllowed = false; }
+  }
 
   const stripe = stripeClient();
   if (lookupAllowed && stripe && process.env.FOODTRUTH_UNLOCK_HMAC_SECRET && email.includes('@')) {

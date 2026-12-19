@@ -18,26 +18,31 @@ module.exports = async function handler(req, res) {
   try { body = await readJson(req); }
   catch (_) { return send(res, 400, { error: 'Invalid JSON' }); }
 
+  let session;
   try {
-    const session = await sessionIsPaidFoodTruth(stripe, String(body.session_id || ''));
-    if (!session) return send(res, 402, { error: 'Payment could not be verified' });
-    const paid = loadPaidCatalog();
-    const token = signPayload({
-      typ: 'unlock',
-      sid: session.id,
-      exp: Date.now() + 180 * 24 * 60 * 60 * 1000
-    });
-    return send(res, 200, {
-      token,
-      catalog: {
-        categories: paid.categories,
-        insights: paid.insights,
-        didYouKnow: paid.didYouKnow,
-        verdictBasis: paid.verdictBasis,
-        shoppingGuidance: paid.shoppingGuidance
-      }
-    });
+    session = await sessionIsPaidFoodTruth(stripe, String(body.session_id || ''));
   } catch (_) {
     return send(res, 402, { error: 'Payment could not be verified' });
   }
+  if (!session) return send(res, 402, { error: 'Payment could not be verified' });
+
+  let paid;
+  try { paid = loadPaidCatalog(); }
+  catch (_) { return send(res, 503, { error: 'Unlock verification is not configured' }); }
+
+  const token = signPayload({
+    typ: 'unlock',
+    sid: session.id,
+    exp: Date.now() + 180 * 24 * 60 * 60 * 1000
+  });
+  return send(res, 200, {
+    token,
+    catalog: {
+      categories: paid.categories,
+      insights: paid.insights,
+      didYouKnow: paid.didYouKnow,
+      verdictBasis: paid.verdictBasis,
+      shoppingGuidance: paid.shoppingGuidance
+    }
+  });
 };
