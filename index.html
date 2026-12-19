@@ -1896,6 +1896,32 @@ function distinctiveAltWords(text) {
   return normaliseSearch(text).split(' ').filter(w => w.length > 2 && !ALT_GENERIC_WORDS.has(w) && !/\d/.test(w));
 }
 
+function namedBrandsInAlt(alt) {
+  const altNorm = normaliseSearch(alt);
+  return [...new Set(ALL.map(p => p.brand).filter(Boolean))]
+    .filter(brand => {
+      const b = normaliseSearch(brand);
+      return b.length > 2 && (altNorm === b || altNorm.startsWith(b + ' ') || altNorm.includes(' ' + b + ' ') || altNorm.endsWith(' ' + b));
+    })
+    .sort((a, b) => normaliseSearch(b).length - normaliseSearch(a).length);
+}
+
+function buyHasBrand(buy, brand) {
+  const b = normaliseSearch(brand);
+  const brandNorm = normaliseSearch(buy.brand);
+  const nameNorm = normaliseSearch(buy.name);
+  return brandNorm === b || brandNorm.includes(b) || b.includes(brandNorm) || nameNorm.includes(b);
+}
+
+function brandCompatible(alt, buy) {
+  const named = namedBrandsInAlt(alt);
+  if (named.length) return named.some(brand => buyHasBrand(buy, brand));
+  const lead = distinctiveAltWords(alt)[0];
+  if (!lead) return true;
+  const hay = normaliseSearch(`${buy.brand} ${buy.name}`).split(' ');
+  return hay.includes(lead);
+}
+
 function altScore(alt, buy) {
   const needle = normaliseSearch(alt);
   const name = normaliseSearch(buy.name);
@@ -1903,6 +1929,7 @@ function altScore(alt, buy) {
   const altKind = kindFromText(alt);
   const buyKind = foodKind(buy);
   if (altKind && buyKind && altKind !== buyKind) return 0;
+  if (!brandCompatible(alt, buy)) return 0;
   if (name === needle) return 100;
   if (name.includes(needle) || needle.includes(name)) return 90;
   const altWords = distinctiveAltWords(alt);
