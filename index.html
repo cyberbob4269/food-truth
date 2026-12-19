@@ -836,19 +836,19 @@ const INSIGHTS = {
     ]
   },
   meat:{
-    headline:"How to read a chicken label",
+    headline:"The Truth About UK Supermarket Meat",
     facts:[
-      "Look for 100% chicken. Added water, maltodextrin or binders mean you are paying for more than meat.",
-      "Air-chilled is a useful extra check where the pack says so.",
-      "For welfare, look for a slower-growing breed, Better Chicken Commitment, or certified organic.",
-      "Most UK meat chickens are slaughtered at about 35 days; organic birds at a minimum of 81 days.",
-      "A brief eggy smell on opening a gas-packed tray is usually ordinary confinement odour. If it lingers, or the meat is slimy, do not eat it."
+      "Tesco's 'Woodside Farm' and 'Rosidene Farm' don't exist — completely invented to sell factory-farmed products",
+      "Two Sisters Food Group processes 6 million birds/week — supplying ~1/3 of all UK supermarket chicken",
+      "Polish Superdrob chicken: 480 UK Salmonella cases, 1 death — bacteria has MCR-1 antibiotic resistance gene",
+      "Standard wet-cured bacon: made in 2 hours with water injection. Traditional dry cure takes weeks.",
+      "Richmond sausages: 42% pork (UK legal minimum). Contains carmine — pink dye from crushed insects.",
+      "Red Tractor inspections are announced — farms know auditors are coming and can prepare accordingly"
     ],
     labels:[
-      {n:"100% chicken",c:"green",d:"The ingredient list should name chicken only, with no added water or binders."},
-      {n:"Better Chicken Commitment",c:"green",d:"Slower-growing breeds, more space, natural light and enrichment. M&S and Waitrose are the UK supermarket signatories."},
-      {n:"Organic",c:"green",d:"Outdoor access and a minimum 81-day slaughter age under UK organic rules."},
-      {n:"Farm-style brand name",c:"yellow",d:"A range name such as Rosidene, Ashfields or Birchwood is not proof of a named farm."}
+      {n:"Soil Association Organic",c:"green",d:"Unannounced annual inspections. Genuinely free range. No routine antibiotics. The gold standard."},
+      {n:"RSPCA Assured",c:"yellow",d:"Better than Red Tractor. More space, better conditions. Doesn't require outdoor rearing."},
+      {n:"Red Tractor",c:"yellow",d:"Baseline food safety standard. Announced inspections. Covers traceability, not welfare quality."}
     ]
   },
   bread:{
@@ -1835,15 +1835,19 @@ function productBlob(p) {
   return [p.name,p.reason,p.warn,p.hl,p.didYouKnow?.text].filter(Boolean).join(' ');
 }
 
+function negated(text, pattern) {
+  return new RegExp(`\\b(?:no|not|without|free of)\\b[^.!?]{0,40}(?:${pattern})|(?:${pattern})[^.!?]{0,20}\\b(?:free|not listed)\\b|\\b(?:nitrite-free|nitrate-free)\\b`, 'i').test(text);
+}
+
 function processingFlags(p) {
   if (!canViewProduct(p)) return [];
   const text = productBlob(p);
   const flags = [];
-  if (/added water|with added water|\bwater injection\b/i.test(text)) flags.push('Added Water');
-  if (/emulsifier|E471|E472|lecithin/i.test(text)) flags.push('Emulsifiers');
-  if (/preservative|calcium propionate|E282|nitrite|nitrate/i.test(text)) flags.push('Preservatives');
-  if (/ultra-processed|maltodextrin|binders/i.test(text)) flags.push('Ultra-Processed');
-  if (p.v === 'buy' && (/100% chicken|one ingredient|nothing else|two ingredients|short recipe|minimal/i.test(text) || flags.length === 0 && /organic|100%/i.test(text))) {
+  if (/(?:added water|with added water|\bwater injection\b)/i.test(text) && !negated(text, 'added water|water injection')) flags.push('Added Water');
+  if (/(?:emulsifier|E471|E472|lecithin)/i.test(text) && !negated(text, 'emulsifiers?|E471|E472|lecithin')) flags.push('Emulsifiers');
+  if (/(?:preservative|calcium propionate|E282|nitrite|nitrate)/i.test(text) && !negated(text, 'preservatives?|calcium propionate|E282|nitrites?|nitrates?')) flags.push('Preservatives');
+  if (/(?:ultra-processed|maltodextrin|binders)/i.test(text) && !negated(text, 'ultra-processed|maltodextrin|binders') && !/not a minimally processed/i.test(text)) flags.push('Ultra-Processed');
+  if (p.v === 'buy' && flags.length === 0 && (/100% chicken|one ingredient|nothing else|two ingredients|short recipe/i.test(text) || /organic/i.test(text))) {
     flags.unshift('Minimal / Whole Ingredients');
   }
   return [...new Set(flags)].slice(0,3);
@@ -1858,9 +1862,30 @@ function flagsHtml(p) {
   }).join('')}</div>`;
 }
 
+function foodKind(p) {
+  const text = `${p.name} ${p.brand} ${p.reason || ''}`.toLowerCase();
+  if (/chicken|poultry|hen/.test(text)) return 'chicken';
+  if (/bacon/.test(text)) return 'bacon';
+  if (/mince|beef|steak|burger/.test(text)) return 'beef';
+  if (/sausage|hot dog/.test(text)) return 'sausage';
+  if (/prawn|shrimp/.test(text)) return 'prawn';
+  if (/salmon/.test(text)) return 'salmon';
+  if (/tuna/.test(text)) return 'tuna';
+  return '';
+}
+
 function naturalSwaps(p) {
   if (!canViewProduct(p) || p.v !== 'avoid') return [];
-  return ALL.filter(x => x.catId === p.catId && x.v === 'buy' && canViewProduct(x)).slice(0,3);
+  const buys = ALL.filter(x => x.catId === p.catId && x.v === 'buy' && canViewProduct(x));
+  const fromAlts = [];
+  (p.alts || []).forEach(alt => {
+    const needle = normaliseSearch(alt);
+    const hit = buys.find(b => normaliseSearch(b.name).includes(needle) || needle.includes(normaliseSearch(b.name)) || normaliseSearch(b.name).split(' ').filter(w => w.length > 3).every(w => needle.includes(w)));
+    if (hit && !fromAlts.includes(hit)) fromAlts.push(hit);
+  });
+  if (fromAlts.length) return fromAlts.slice(0,3);
+  const kind = foodKind(p);
+  return (kind ? buys.filter(b => foodKind(b) === kind) : []).slice(0,3);
 }
 
 function swapButtonsHtml(p) {
@@ -1966,7 +1991,7 @@ function trapFocus(e, root) {
 }
 
 function openDialog(modal, focusEl) {
-  lastFocusEl = document.activeElement;
+  if (modal.style.display !== 'flex') lastFocusEl = document.activeElement;
   modal.style.display = 'flex';
   document.body.style.overflow = 'hidden';
   (focusEl || modal.querySelector('button, [href], input, [tabindex]'))?.focus();
@@ -2016,7 +2041,23 @@ function openModal(id) {
     openPaywallModal(p);
     return;
   }
-  const ins = INSIGHTS[p.catId];
+  const chickenProduct = p.catId === 'meat' && /chicken|poultry/i.test(`${p.name} ${p.brand}`);
+  const ins = chickenProduct ? {
+    headline:'How to read a chicken label',
+    facts:[
+      'Look for 100% chicken. Added water, maltodextrin or binders mean you are paying for more than meat.',
+      'Air-chilled is a useful extra check where the pack says so.',
+      'For welfare, look for a slower-growing breed, Better Chicken Commitment, or certified organic.',
+      'Most UK meat chickens are slaughtered at about 35 days; organic birds at a minimum of 81 days.',
+      'A brief eggy smell on opening a gas-packed tray is usually ordinary confinement odour. If it lingers, or the meat is slimy, do not eat it.'
+    ],
+    labels:[
+      {n:'100% chicken',c:'green',d:'The ingredient list should name chicken only, with no added water or binders.'},
+      {n:'Better Chicken Commitment',c:'green',d:'Slower-growing breeds, more space, natural light and enrichment. M&S and Waitrose are the UK supermarket signatories.'},
+      {n:'Organic',c:'green',d:'Outdoor access and a minimum 81-day slaughter age under UK organic rules.'},
+      {n:'Farm-style brand name',c:'yellow',d:'A range name such as Rosidene, Ashfields or Birchwood is not proof of a named farm.'}
+    ]
+  } : INSIGHTS[p.catId];
   const truth = productTruth(p, ins);
   const isBuy = p.v === 'buy';
   const hdr = isBuy ? 'linear-gradient(135deg,#052e16,#141720)' : 'linear-gradient(135deg,#2d0a0a,#141720)';
