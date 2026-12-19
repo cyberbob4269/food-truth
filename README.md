@@ -17,7 +17,9 @@ Purchase via Stripe; also listed on the [Netwrx Solutions shop](https://shop.net
 
 ## How it is built
 
-This repository is a **static GitHub Pages site**. The app lives in `index.html` (HTML, CSS, JavaScript, and embedded product data). No build step — Pages serves `index.html` at the repo root.
+The public app lives in `index.html`. Free staple categories stay in that file. Paid verdicts are served only by the authenticated API under `api/`, which is meant for Vercel. Set `FOODTRUTH_API_BASE` in `index.html` to the Vercel origin when the page itself is hosted on GitHub Pages.
+
+GitHub Pages currently publishes the repository root. Do not merge the API catalog onto the live Pages site until Pages is configured not to publish `api/`.
 
 ## Publisher
 
