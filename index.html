@@ -1890,18 +1890,30 @@ function foodKind(p) {
   return '';
 }
 
-function altMatchesBuy(alt, buy) {
+const ALT_GENERIC_WORDS = new Set(['eggs','egg','bacon','chicken','poultry','sausage','sausages','bread','butter','milk','organic','british','range','free','pork','beef','with','from','pack','the','and','dry','cured','back','beans','bean','soup','water','added']);
+
+function altScore(alt, buy) {
   const needle = normaliseSearch(alt);
   const name = normaliseSearch(buy.name);
-  if (!needle || !name) return false;
+  if (!needle || !name) return 0;
   const altKind = kindFromText(alt);
   const buyKind = foodKind(buy);
-  if (altKind && buyKind && altKind !== buyKind) return false;
-  if (name.includes(needle) || needle.includes(name)) return true;
-  const altWords = needle.split(' ').filter(w => w.length > 3);
-  if (!altWords.length) return false;
-  const overlap = altWords.filter(w => name.includes(w));
-  return overlap.length >= Math.min(2, altWords.length) && overlap.length / altWords.length >= 0.6;
+  if (altKind && buyKind && altKind !== buyKind) return 0;
+  if (name === needle) return 100;
+  if (name.includes(needle) || needle.includes(name)) return 90;
+  const altWords = needle.split(' ').filter(w => w.length > 2 && !ALT_GENERIC_WORDS.has(w));
+  if (!altWords.length) return 0;
+  const nameWords = new Set(name.split(' '));
+  const hit = altWords.filter(w => nameWords.has(w));
+  if (hit.length === altWords.length) return 80;
+  return 0;
+}
+
+function bestBuyForAlt(alt, buys) {
+  const scored = buys.map(b => ({ b, s: altScore(alt, b) })).filter(x => x.s > 0).sort((a,b) => b.s - a.s || a.b.name.localeCompare(b.b.name));
+  if (!scored.length) return null;
+  if (scored.length > 1 && scored[0].s === scored[1].s) return null;
+  return scored[0].b;
 }
 
 function naturalSwaps(p) {
@@ -1909,7 +1921,7 @@ function naturalSwaps(p) {
   const buys = ALL.filter(x => x.catId === p.catId && x.v === 'buy' && canViewProduct(x));
   const fromAlts = [];
   (p.alts || []).forEach(alt => {
-    const hit = buys.find(b => altMatchesBuy(alt, b));
+    const hit = bestBuyForAlt(alt, buys);
     if (hit && !fromAlts.includes(hit)) fromAlts.push(hit);
   });
   if (fromAlts.length) return fromAlts.slice(0,3);
