@@ -15,16 +15,28 @@ function lineMatchesFoodTruth(item) {
   return priceId === FOODTRUTH_PRICE_ID || productId === FOODTRUTH_PRODUCT_ID;
 }
 
+const DISPUTE_ALLOWS_UNLOCK = new Set(['won', 'warning_closed']);
+
+async function disputeBlocksUnlock(stripe, charge) {
+  if (!charge.disputed && !charge.dispute) return false;
+  let dispute = charge.dispute;
+  if (!dispute) return true;
+  if (typeof dispute === 'string') {
+    dispute = await stripe.disputes.retrieve(dispute);
+  }
+  return !DISPUTE_ALLOWS_UNLOCK.has(dispute?.status);
+}
+
 async function paymentStillValid(stripe, session) {
   const paymentIntentId = typeof session.payment_intent === 'string'
     ? session.payment_intent
     : session.payment_intent?.id;
   if (!paymentIntentId) return false;
-  const intent = await stripe.paymentIntents.retrieve(paymentIntentId, { expand: ['latest_charge'] });
+  const intent = await stripe.paymentIntents.retrieve(paymentIntentId, { expand: ['latest_charge.dispute'] });
   const charge = intent.latest_charge;
   if (!charge || typeof charge === 'string') return false;
   if (charge.refunded || Number(charge.amount_refunded || 0) > 0) return false;
-  if (charge.disputed) return false;
+  if (await disputeBlocksUnlock(stripe, charge)) return false;
   if (charge.status && charge.status !== 'succeeded') return false;
   return true;
 }
@@ -79,6 +91,7 @@ async function findPaidFoodTruthSessionByEmail(stripe, email) {
 
 module.exports = {
   stripeClient,
+  paymentStillValid,
   sessionIsPaidFoodTruth,
   findPaidFoodTruthSessionByEmail,
   FOODTRUTH_PRODUCT_ID,
