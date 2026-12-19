@@ -4,8 +4,26 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>FoodTruth — Know what's in your supermarket food</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="description" content="Food Truth is an independent UK supermarket guide to what is actually in everyday food, with buy and avoid notes based on labels and published research. Free staples; optional £3.99 unlock.">
+  <meta name="theme-color" content="#09090f">
+  <link rel="canonical" href="https://cyberbob4269.github.io/food-truth/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2309090f'/%3E%3Ccircle cx='32' cy='34' r='18' fill='%23ef4444'/%3E%3Cpath d='M32 16c2-8 10-10 14-8-4 2-8 6-8 10' fill='%2322c55e'/%3E%3Cpath d='M24 30c4 2 12 2 16 0' stroke='%23fecaca' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="FoodTruth — Know what's in your supermarket food">
+  <meta property="og:description" content="Independent UK supermarket notes on ingredients, labels and published research. Free staples; optional £3.99 unlock.">
+  <meta property="og:url" content="https://cyberbob4269.github.io/food-truth/">
+  <meta property="og:site_name" content="FoodTruth">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="FoodTruth — Know what's in your supermarket food">
+  <meta name="twitter:description" content="Independent UK supermarket notes on ingredients, labels and published research.">
   <style>
+    :root{--bg:#09090f;--panel:#141720;--line:#2a2d3e;--text:#e2e8f0;--muted:#cbd5e1;--soft:#94a3b8;--focus:#f8fafc}
+    html{font-size:16px}
+    body{min-height:100vh;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,sans-serif;font-size:1.05rem;line-height:1.55}
+    :focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+    .skip-link{position:absolute;left:-999px;top:.5rem;background:#15803d;color:#fff;padding:.6rem 1rem;border-radius:.5rem;z-index:80}
+    .skip-link:focus{left:.75rem}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
     ::-webkit-scrollbar{width:6px;height:6px}
     ::-webkit-scrollbar-track{background:#0a0c10}
     ::-webkit-scrollbar-thumb{background:#2a2d3e;border-radius:3px}
@@ -19,7 +37,7 @@
     .line-clamp-2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
     .line-clamp-3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
     .backdrop-blur-sm{backdrop-filter:blur(6px)}
-    .dyk-chip{display:inline-flex;align-items:center;gap:.32rem;align-self:flex-start;padding:.25rem .55rem;border-radius:9999px;font-size:.67rem;font-weight:750;letter-spacing:.01em}
+    .dyk-chip{display:inline-flex;align-items:center;gap:.32rem;align-self:flex-start;padding:.3rem .6rem;border-radius:9999px;font-size:.9rem;font-weight:750;letter-spacing:.01em}
     .dyk-panel{position:relative;overflow:hidden;margin-top:.85rem;padding:1rem;border-radius:.8rem}
     .dyk-panel::after{content:"";position:absolute;width:8rem;height:8rem;border-radius:9999px;right:-3.5rem;top:-4.5rem;background:rgba(255,255,255,.055);pointer-events:none}
     .search-suggestion{width:100%;display:flex;align-items:center;gap:.75rem;text-align:left;background:transparent;border:0;border-bottom:1px solid #1e2230;color:#e2e8f0;padding:.7rem .85rem;cursor:pointer;transition:background .12s}
@@ -27,9 +45,28 @@
     .search-suggestion:last-of-type{border-bottom:0}
     mark.search-hit{background:rgba(250,204,21,.2);color:#fde68a;border-radius:.2rem;padding:0 .05rem}
     input[type=text]:focus{outline:none}
+    .pcard{width:100%;text-align:left;font:inherit;color:inherit}
+    .footer-link{background:none;border:0;color:#cbd5e1;font:inherit;font-size:1rem;text-decoration:underline;cursor:pointer;padding:.2rem .35rem}
+    .footer-link:hover{color:#fff}
+    #catPills{display:flex}
+    #catMobileBar{display:none;gap:.6rem;align-items:center;flex-wrap:wrap;margin-bottom:.85rem}
+    @media (max-width:639px){
+      #catMobileBar{display:flex}
+      #catPills{display:none}
+      #catPills.is-open{display:flex}
+      header .brand-sub{font-size:.95rem}
+      .hero-strip{padding:.7rem 1rem !important}
+      .hero-strip p:first-child{font-size:1.05rem !important}
+      main{padding:.85rem .85rem !important}
+      #searchWrap{margin-bottom:.7rem !important}
+      #catMobileBar{margin-bottom:.55rem}
+      .verdict-row{margin-bottom:.55rem !important}
+      header > div > div{padding:.55rem 0 !important}
+    }
   </style>
 </head>
-<body class="min-h-screen" style="background:#09090f;color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif">
+<body>
+<a class="skip-link" href="#main">Skip to products</a>
 
 <!-- HEADER -->
 <header style="background:#0f1117;border-bottom:1px solid #1e2230;position:sticky;top:0;z-index:40">
@@ -38,11 +75,11 @@
       <div style="display:flex;align-items:center;gap:.75rem">
         <span style="font-size:2rem;line-height:1">🍎</span>
         <div>
-          <div style="font-size:1.25rem;font-weight:800;color:#fff;letter-spacing:-.02em">FoodTruth</div>
-          <div style="font-size:.7rem;color:#64748b;margin-top:1px">UK Supermarket Food Intelligence</div>
+          <div style="font-size:1.35rem;font-weight:800;color:#fff;letter-spacing:-.02em">FoodTruth</div>
+          <div class="brand-sub" style="font-size:1rem;color:#cbd5e1;margin-top:1px">UK Supermarket Food Intelligence</div>
         </div>
       </div>
-      <button id="howToBtn" style="font-size:.8rem;color:#94a3b8;border:1px solid #2a2d3e;background:transparent;padding:.4rem .8rem;border-radius:.6rem;cursor:pointer;transition:all .15s" onmouseover="this.style.borderColor='#4a4f6a';this.style.color='#e2e8f0'" onmouseout="this.style.borderColor='#2a2d3e';this.style.color='#94a3b8'">
+      <button id="howToBtn" type="button" style="font-size:1rem;color:#e2e8f0;border:1px solid #64748b;background:transparent;padding:.5rem .9rem;border-radius:.6rem;cursor:pointer;transition:all .15s" onmouseover="this.style.borderColor='#cbd5e1';this.style.color='#fff'" onmouseout="this.style.borderColor='#64748b';this.style.color='#e2e8f0'">
         How to use &nbsp;ℹ️
       </button>
     </div>
@@ -50,46 +87,53 @@
 </header>
 
 <!-- HERO STRIP -->
-<div style="background:linear-gradient(135deg,#0a1a0a 0%,#09090f 50%,#1a0a0a 100%);border-bottom:1px solid #1e2230;padding:1.5rem 1rem;text-align:center">
-  <p style="font-size:1.05rem;color:#cbd5e1">Know what's <span style="color:#4ade80;font-weight:600">good</span>. Avoid what's <span style="color:#f87171;font-weight:600">bad</span> in your UK supermarket.</p>
-  <p style="font-size:.8rem;color:#475569;margin-top:.3rem">Research-backed verdicts on <span id="heroCount" style="color:#94a3b8;font-weight:600">91</span> products across 5 categories</p>
+<div class="hero-strip" style="background:linear-gradient(135deg,#0a1a0a 0%,#09090f 50%,#1a0a0a 100%);border-bottom:1px solid #1e2230;padding:1.5rem 1rem;text-align:center">
+  <p style="font-size:1.15rem;color:#e2e8f0">Know what's <span style="color:#4ade80;font-weight:600">good</span>. Avoid what's <span style="color:#f87171;font-weight:600">bad</span> in your UK supermarket.</p>
+  <p style="font-size:1.05rem;color:#cbd5e1;margin-top:.4rem">Research-backed verdicts on <span id="heroCount" style="color:#f8fafc;font-weight:700">0</span> products across <span id="heroCatCount" style="color:#f8fafc;font-weight:700">0</span> categories</p>
 </div>
 
 <!-- MAIN -->
-<main style="max-width:1280px;margin:0 auto;padding:1.5rem 1rem">
+<main id="main" style="max-width:1280px;margin:0 auto;padding:1.5rem 1rem">
 
   <!-- SEARCH -->
   <div id="searchWrap" style="position:relative;margin-bottom:1.25rem">
-    <svg style="position:absolute;left:1rem;top:50%;transform:translateY(-50%);width:1.1rem;height:1.1rem;color:#475569" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-    <input id="searchInput" type="text" autocomplete="off" aria-autocomplete="list" aria-controls="searchSuggestions" aria-expanded="false" placeholder="Search any product, ingredient, concern, brand or supermarket…" style="width:100%;box-sizing:border-box;background:#141720;border:1px solid #2a2d3e;color:#e2e8f0;border-radius:.75rem;padding:.85rem 2.8rem .85rem 2.7rem;font-size:.875rem;transition:border-color .15s" onfocus="this.style.borderColor='#16a34a'" onblur="this.style.borderColor='#2a2d3e'"/>
-    <button id="clearSearch" style="position:absolute;right:.9rem;top:50%;transform:translateY(-50%);background:none;border:none;color:#475569;cursor:pointer;display:none;padding:.2rem" title="Clear search">
+    <svg style="position:absolute;left:1rem;top:50%;transform:translateY(-50%);width:1.1rem;height:1.1rem;color:#cbd5e1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+    <label class="sr-only" for="searchInput">Search products</label>
+    <input id="searchInput" type="text" autocomplete="off" aria-autocomplete="list" aria-controls="searchSuggestions" aria-expanded="false" placeholder="Search any product, ingredient, concern, brand or supermarket…" style="width:100%;box-sizing:border-box;background:#141720;border:1px solid #64748b;color:#e2e8f0;border-radius:.75rem;padding:.95rem 2.8rem .95rem 2.7rem;font-size:1.05rem;transition:border-color .15s" onfocus="this.style.borderColor='#16a34a'" onblur="this.style.borderColor='#64748b'"/>
+    <button id="clearSearch" type="button" style="position:absolute;right:.9rem;top:50%;transform:translateY(-50%);background:none;border:none;color:#cbd5e1;cursor:pointer;display:none;padding:.2rem" title="Clear search" aria-label="Clear search">
       <svg style="width:1rem;height:1rem" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
     </button>
     <div id="searchSuggestions" role="listbox" style="display:none;position:absolute;left:0;right:0;top:calc(100% + .4rem);z-index:35;background:#141720;border:1px solid #2a2d3e;border-radius:.8rem;box-shadow:0 18px 45px rgba(0,0,0,.58);overflow:hidden"></div>
   </div>
 
   <!-- CATEGORY PILLS -->
-  <div id="catPills" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:.75rem"></div>
+  <div id="catMobileBar">
+    <button id="catToggle" type="button" aria-expanded="false" aria-controls="catPills" style="display:flex;align-items:center;gap:.4rem;padding:.55rem .95rem;border-radius:9999px;font-size:1rem;font-weight:700;cursor:pointer;border:1px solid #16a34a;background:#15803d;color:#fff">Categories (<span id="catCountMobile">0</span>)</button>
+    <span id="activeCatLabel" style="font-size:1rem;color:#e2e8f0;font-weight:600">All categories</span>
+    <button id="browseAllCats" type="button" style="padding:.5rem .85rem;border-radius:9999px;font-size:1rem;font-weight:600;cursor:pointer;border:1px solid #64748b;background:#141720;color:#e2e8f0">Browse all</button>
+  </div>
+  <div id="catPills" style="flex-wrap:wrap;gap:.5rem;margin-bottom:.75rem"></div>
 
   <!-- VERDICT PILLS -->
-  <div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.25rem">
-    <button class="vpill" data-v="all" style="display:flex;align-items:center;gap:.4rem;padding:.35rem .85rem;border-radius:9999px;font-size:.8rem;font-weight:600;cursor:pointer;border:1px solid #4a4f6a;background:#2a2d3e;color:#e2e8f0;transition:all .15s">
-      All &nbsp;<span id="cntAll" style="background:#1e2230;color:#94a3b8;font-size:.7rem;padding:.1rem .45rem;border-radius:9999px">0</span>
+  <div class="verdict-row" style="display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.25rem">
+    <button class="vpill" type="button" data-v="all" style="display:flex;align-items:center;gap:.4rem;padding:.45rem .95rem;border-radius:9999px;font-size:1rem;font-weight:600;cursor:pointer;border:1px solid #4a4f6a;background:#2a2d3e;color:#e2e8f0;transition:all .15s">
+      All &nbsp;<span id="cntAll" style="background:#1e2230;color:#e2e8f0;font-size:.95rem;padding:.1rem .45rem;border-radius:9999px">0</span>
     </button>
-    <button class="vpill" data-v="buy" style="display:flex;align-items:center;gap:.4rem;padding:.35rem .85rem;border-radius:9999px;font-size:.8rem;font-weight:600;cursor:pointer;border:1px solid #14532d;background:#141720;color:#4ade80;transition:all .15s">
-      ✓ Good picks &nbsp;<span id="cntBuy" style="background:#052e16;color:#4ade80;font-size:.7rem;padding:.1rem .45rem;border-radius:9999px">0</span>
+    <button class="vpill" type="button" data-v="buy" style="display:flex;align-items:center;gap:.4rem;padding:.45rem .95rem;border-radius:9999px;font-size:1rem;font-weight:600;cursor:pointer;border:1px solid #14532d;background:#141720;color:#4ade80;transition:all .15s">
+      ✓ Good picks &nbsp;<span id="cntBuy" style="background:#052e16;color:#4ade80;font-size:.95rem;padding:.1rem .45rem;border-radius:9999px">0</span>
     </button>
-    <button class="vpill" data-v="avoid" style="display:flex;align-items:center;gap:.4rem;padding:.35rem .85rem;border-radius:9999px;font-size:.8rem;font-weight:600;cursor:pointer;border:1px solid #7f1d1d;background:#141720;color:#f87171;transition:all .15s">
-      ✗ Avoid list &nbsp;<span id="cntAvoid" style="background:#2d0a0a;color:#f87171;font-size:.7rem;padding:.1rem .45rem;border-radius:9999px">0</span>
+    <button class="vpill" type="button" data-v="avoid" style="display:flex;align-items:center;gap:.4rem;padding:.45rem .95rem;border-radius:9999px;font-size:1rem;font-weight:600;cursor:pointer;border:1px solid #7f1d1d;background:#141720;color:#f87171;transition:all .15s">
+      ✗ Avoid list &nbsp;<span id="cntAvoid" style="background:#2d0a0a;color:#f87171;font-size:.95rem;padding:.1rem .45rem;border-radius:9999px">0</span>
     </button>
-    <button id="factFilter" aria-pressed="false" style="display:flex;align-items:center;gap:.4rem;padding:.35rem .85rem;border-radius:9999px;font-size:.8rem;font-weight:600;cursor:pointer;border:1px solid #4338ca;background:#141720;color:#a5b4fc;transition:all .15s">
-      💡 Did you know? &nbsp;<span id="cntFacts" style="background:#1e1b4b;color:#c4b5fd;font-size:.7rem;padding:.1rem .45rem;border-radius:9999px">0</span>
+    <button id="factFilter" type="button" aria-pressed="false" style="display:flex;align-items:center;gap:.4rem;padding:.45rem .95rem;border-radius:9999px;font-size:1rem;font-weight:600;cursor:pointer;border:1px solid #4338ca;background:#141720;color:#a5b4fc;transition:all .15s">
+      💡 Did you know? &nbsp;<span id="cntFacts" style="background:#1e1b4b;color:#c4b5fd;font-size:.95rem;padding:.1rem .45rem;border-radius:9999px">0</span>
     </button>
+    <span id="cntLockedWrap" style="display:none;align-items:center;gap:.4rem;padding:.45rem .95rem;border-radius:9999px;font-size:1rem;font-weight:600;border:1px solid #92400e;background:#141720;color:#fbbf24">Locked &nbsp;<span id="cntLocked" style="background:#422006;color:#fbbf24;font-size:.95rem;padding:.1rem .45rem;border-radius:9999px">0</span></span>
   </div>
 
   <!-- RESULTS INFO -->
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
-    <p id="resultsInfo" style="font-size:.8rem;color:#475569"></p>
+    <p id="resultsInfo" style="font-size:1rem;color:#cbd5e1"></p>
   </div>
 
   <!-- GRID -->
@@ -98,27 +142,32 @@
   <!-- EMPTY STATE -->
   <div id="emptyState" style="display:none;text-align:center;padding:4rem 1rem">
     <div style="font-size:3rem;margin-bottom:1rem">🔍</div>
-    <p id="emptyTitle" style="color:#94a3b8;font-size:1.1rem">No products match your search</p>
-    <p id="emptyHint" style="color:#475569;font-size:.85rem;margin-top:.4rem">Try a brand, ingredient, supermarket or concern such as “plastic”, “insect colouring” or “chicken welfare”.</p>
-    <button id="resetSearchFilters" style="margin-top:1rem;background:#1e2230;border:1px solid #3a3d52;color:#cbd5e1;border-radius:.65rem;padding:.5rem .85rem;font-size:.8rem;font-weight:600;cursor:pointer">Clear search and filters</button>
+    <p id="emptyTitle" style="color:#e2e8f0;font-size:1.2rem">No products match your search</p>
+    <p id="emptyHint" style="color:#cbd5e1;font-size:1.05rem;margin-top:.4rem">Try a brand, ingredient, supermarket or concern such as “plastic”, “insect colouring” or “chicken welfare”.</p>
+    <button id="resetSearchFilters" type="button" style="margin-top:1rem;background:#1e2230;border:1px solid #64748b;color:#e2e8f0;border-radius:.65rem;padding:.6rem 1rem;font-size:1rem;font-weight:600;cursor:pointer">Clear search and filters</button>
   </div>
 
 </main>
 
 <!-- FOOTER -->
 <footer style="border-top:1px solid #1e2230;margin-top:3rem;padding:2rem 1rem;text-align:center">
-  <p style="font-size:.8rem;color:#334155">FoodTruth &bull; Research-backed UK supermarket food intelligence &bull; 2026</p>
-  <p style="font-size:.75rem;color:#1e293b;margin-top:.3rem">All verdicts based on publicly available information, investigative journalism, and consumer research.</p>
+  <p style="font-size:1.05rem;color:#e2e8f0">FoodTruth &bull; Independent UK supermarket food notes &bull; 2026</p>
+  <p style="font-size:1rem;color:#cbd5e1;margin-top:.45rem">Verdicts are based on product labels, published research and publicly available reporting. Always check the current pack.</p>
+  <p style="margin-top:.9rem;display:flex;justify-content:center;gap:.75rem;flex-wrap:wrap">
+    <button type="button" class="footer-link" data-legal="disclaimer">Disclaimer</button>
+    <button type="button" class="footer-link" data-legal="privacy">Privacy</button>
+    <button type="button" class="footer-link" data-legal="terms">Terms &amp; Refunds</button>
+  </p>
 </footer>
 
 <!-- HOW TO USE MODAL -->
-<div id="howToModal" style="display:none;position:fixed;inset:0;z-index:60;align-items:center;justify-content:center;padding:1rem;background:rgba(0,0,0,.75);backdrop-filter:blur(6px)">
-  <div style="background:#141720;border:1px solid #2a2d3e;border-radius:1rem;max-width:480px;width:100%;padding:1.5rem;position:relative" class="modal-enter">
-    <button id="closeHowTo" style="position:absolute;top:1rem;right:1rem;background:none;border:none;color:#475569;cursor:pointer;padding:.2rem">
+<div id="howToModal" role="dialog" aria-modal="true" aria-labelledby="howToTitle" style="display:none;position:fixed;inset:0;z-index:60;align-items:flex-start;justify-content:center;padding:1rem;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);overflow-y:auto">
+  <div style="background:#141720;border:1px solid #2a2d3e;border-radius:1rem;max-width:480px;width:100%;padding:1.5rem;position:relative;max-height:90vh;overflow:auto;margin:auto" class="modal-enter">
+    <button id="closeHowTo" type="button" aria-label="Close how to use" style="position:absolute;top:1rem;right:1rem;background:none;border:none;color:#cbd5e1;cursor:pointer;padding:.2rem">
       <svg style="width:1.2rem;height:1.2rem" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
     </button>
-    <h2 style="font-size:1.15rem;font-weight:700;color:#fff;margin-bottom:1.25rem">How to use FoodTruth</h2>
-    <div style="display:flex;flex-direction:column;gap:1rem;font-size:.875rem;color:#94a3b8">
+    <h2 id="howToTitle" style="font-size:1.3rem;font-weight:700;color:#fff;margin-bottom:1.25rem">How to use FoodTruth</h2>
+    <div style="display:flex;flex-direction:column;gap:1rem;font-size:1.05rem;color:#cbd5e1">
       <div style="display:flex;gap:.75rem;align-items:flex-start"><span style="font-size:1.4rem">🇬🇧</span><div><p style="color:#e2e8f0;font-weight:600;margin-bottom:.2rem">UK Supermarkets Only</p><p>All data covers products sold in UK supermarkets — Tesco, Sainsbury's, Asda, Morrisons, Waitrose, M&S, Aldi, Lidl, and Co-op.</p></div></div>
       <div style="display:flex;gap:.75rem;align-items:flex-start"><span style="font-size:1.4rem;color:#4ade80">✓</span><div><p style="color:#4ade80;font-weight:600;margin-bottom:.2rem">Green = Good Pick</p><p>Worth buying based on ingredients, welfare standards, transparency, and value.</p></div></div>
       <div style="display:flex;gap:.75rem;align-items:flex-start"><span style="font-size:1.4rem;color:#f87171">✗</span><div><p style="color:#f87171;font-weight:600;margin-bottom:.2rem">Red = Avoid</p><p>Concerning ingredients, misleading labelling, welfare issues, or food safety problems.</p></div></div>
@@ -126,13 +175,25 @@
       <div style="display:flex;gap:.75rem;align-items:flex-start"><span style="font-size:1.4rem">🔍</span><div><p style="color:#e2e8f0;font-weight:600;margin-bottom:.2rem">Smart Search & Filters</p><p>Search names, brands, supermarkets, ingredients, concerns and facts—even with a small spelling mistake. Try “good sausages” or “chicken welfare”. Press / or Ctrl+K to jump to search.</p></div></div>
       <div style="display:flex;gap:.75rem;align-items:flex-start"><span style="font-size:1.4rem">📋</span><div><p style="color:#e2e8f0;font-weight:600;margin-bottom:.2rem">Click any card for the full story</p><p>See the complete investigation — why it's flagged and what to buy instead.</p></div></div>
     </div>
-    <button id="closeHowTo2" style="margin-top:1.25rem;width:100%;background:#15803d;border:none;color:#fff;border-radius:.75rem;padding:.7rem;font-size:.875rem;font-weight:600;cursor:pointer;transition:background .15s" onmouseover="this.style.background='#16a34a'" onmouseout="this.style.background='#15803d'">Got it, let's shop smarter</button>
+    <button id="closeHowTo2" type="button" style="margin-top:1.25rem;width:100%;background:#15803d;border:none;color:#fff;border-radius:.75rem;padding:.8rem;font-size:1.05rem;font-weight:600;cursor:pointer;transition:background .15s" onmouseover="this.style.background='#16a34a'" onmouseout="this.style.background='#15803d'">Got it, let's shop smarter</button>
   </div>
 </div>
 
 <!-- PRODUCT MODAL -->
-<div id="prodModal" style="display:none;position:fixed;inset:0;z-index:60;align-items:flex-start;justify-content:center;padding:1.5rem 1rem;background:rgba(0,0,0,.82);backdrop-filter:blur(6px);overflow-y:auto">
+<div id="prodModal" role="dialog" aria-modal="true" aria-labelledby="prodModalTitle" style="display:none;position:fixed;inset:0;z-index:60;align-items:flex-start;justify-content:center;padding:1.5rem 1rem;background:rgba(0,0,0,.82);backdrop-filter:blur(6px);overflow-y:auto">
   <div id="prodModalInner" style="background:#141720;border:1px solid #2a2d3e;border-radius:1rem;max-width:640px;width:100%;position:relative;margin:auto" class="modal-enter"></div>
+</div>
+
+<!-- LEGAL MODALS -->
+<div id="legalModal" role="dialog" aria-modal="true" aria-labelledby="legalTitle" style="display:none;position:fixed;inset:0;z-index:70;align-items:center;justify-content:center;padding:1rem;background:rgba(0,0,0,.78);backdrop-filter:blur(6px)">
+  <div style="background:#141720;border:1px solid #2a2d3e;border-radius:1rem;max-width:560px;width:100%;padding:1.5rem;position:relative;max-height:90vh;overflow:auto" class="modal-enter">
+    <button id="closeLegal" type="button" aria-label="Close" style="position:absolute;top:1rem;right:1rem;background:none;border:none;color:#cbd5e1;cursor:pointer;padding:.2rem">
+      <svg style="width:1.2rem;height:1.2rem" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+    <h2 id="legalTitle" style="font-size:1.3rem;font-weight:700;color:#fff;margin-bottom:1rem"></h2>
+    <div id="legalBody" style="font-size:1.05rem;color:#cbd5e1;line-height:1.6"></div>
+    <button id="closeLegal2" type="button" style="margin-top:1.25rem;width:100%;background:#15803d;border:none;color:#fff;border-radius:.75rem;padding:.8rem;font-size:1.05rem;font-weight:600;cursor:pointer">Close</button>
+  </div>
 </div>
 
 <script>
@@ -144,10 +205,10 @@ const CATS = [
     {id:"ea2",v:"avoid",name:"Tesco Medium Free Range Eggs 12-Pack",brand:"Tesco",store:"Tesco",rating:"2.8/5",reason:"Budget free range trap — pays more than barn eggs but delivers barely better welfare or quality. Large-scale operations at the bottom end of the free range spectrum.",alts:["Sainsbury's Woodland Eggs","Better Eggs Rich Yolk Free Range (Asda)"]},
     {id:"ea3",v:"avoid",name:"Henpicked British Barn Mixed Weight 10-Pack",brand:"Henpicked",store:"Various",reason:"Barn eggs (code 2) — hens never go outside. Indoor only, artificial lighting, thousands of birds per shed. Lion Mark only covers food safety, not welfare.",alts:["Sainsbury's Woodland Eggs","Waitrose British Blacktail Free Range"]},
     {id:"ea4",v:"avoid",name:"Tesco British Barn Eggs 10-Pack",brand:"Tesco",store:"Tesco",reason:"Tesco own-brand barn eggs. Hens never see outdoors. Worst of both worlds — not cheap enough to justify on price, not good enough on welfare.",alts:["Waitrose British Blacktail Free Range","Duchy Organic British Free Range"]},
-    {id:"ea5",v:"avoid",name:"Happy Egg Co. Free Range",brand:"Happy Egg Co. (Noble Foods)",store:"Various",reason:"Misleading branding. Owned by Noble Foods — UK's largest egg producer. Multiple undercover investigations found cramped sheds, feather loss, beak trimming, up to 16,000 hens per shed. CMA complaint 2024, ASA investigation 2021.",alts:["Sainsbury's Woodland Eggs","Waitrose British Blacktail Free Range"]},
-    {id:"ea6",v:"avoid",name:"Tesco 15 Eggs Caged (Bulk Pack)",brand:"Tesco",store:"Tesco",reason:"Bulk caged eggs. Tesco pledged cage-free by 2025. It's 2026. They quietly stopped publishing progress at 73% compliance. When a company stops reporting, the numbers aren't moving.",alts:["Better Eggs Rich Yolk Free Range (Asda)","Aldi Free Range Eggs"]},
+    {id:"ea5",v:"avoid",name:"Happy Egg Co. Free Range",brand:"Happy Egg Co. (Noble Foods)",store:"Various",reason:"Happy Egg Co. is a Noble Foods free-range brand. The first digit stamped on the shell should be 1. In August 2021 the Advertising Standards Authority investigated website claims that the hens were “free range and happy” and that farms exceeded RSPCA free-range standards; the ruling was Not upheld. Free-range still allows large flocks, and beak trimming can still be used under some assurance schemes, so check the current pack if flock size or intact beaks matter to you.",alts:["Sainsbury's Woodland Eggs","Waitrose British Blacktail Free Range"],checkedDate:"2026-12",sources:[{label:"ASA ruling on Noble Foods Ltd, 11 August 2021",url:"https://www.asa.org.uk/rulings/noble-foods-ltd-g21-1102790-noble-foods-ltd.html",note:"Formal investigation. Outcome: Not upheld."},{label:"PETA UK comment on the 2021 ASA ruling",url:"https://www.peta.org.uk/news/happy-egg-co-asa-ruling/",note:"Campaign group response; not a regulator finding."}]},
+    {id:"ea6",v:"avoid",name:"Barn eggs (shell code 2)",brand:"Various",store:"UK supermarkets",reason:"Barn eggs are cage-free, but the hens live indoors and do not go outside. The first number stamped on the shell is 2. Tesco’s 2026 sustainability reporting and a November 2026 industry briefing say Tesco UK and ROI shell and ingredient eggs are now cage-free; barn remains a legal indoor cage-free system. If outdoor access matters, look for code 1 (free-range) or 0 (organic).",alts:["Sainsbury's Woodland Eggs","Waitrose British Blacktail Free Range"],checkedDate:"2026-12",sources:[{label:"Tesco Sustainability Report 2026",url:"https://www.tescoplc.com/media/yjmlhji0/tesco-sustainability-report-2026.pdf",note:"Company report: 100% of Tesco UK and ROI shell and ingredient eggs sourced from cage-free hens since December 2025."},{label:"Tesco Animal Health and Welfare Report 2026",url:"https://www.tescoplc.com/media/4qel02uw/tesco_animal_health_and_welfare_report.pdf",note:"Company report, September 2026. Cage-free means free-range or barn."},{label:"BFREPA Live 2026: Tesco egg mix",url:"https://www.bfrepa.co.uk/news/tesco-free-range-76-of-eggs-as-welfare-leads-shopper-choice_515.html",note:"26 November 2026 trade report. Tesco said it sells no cage eggs in the UK or ROI; barn remains on shelf."}]},
     {id:"ea7",v:"avoid",name:"Big & Fresh Barn Eggs Large 10-Pack",brand:"Big & Fresh (Noble Foods)",store:"Tesco, Various",rating:"2.4/5",reason:"Noble Foods forced by Trading Standards in 2015 to remove 'highest welfare standards' claim. Scored 0/100 from Ethical Consumer. Barn only — no outdoor access ever.",alts:["Sainsbury's Woodland Eggs","Better Eggs Rich Yolk Free Range (Asda)"]},
-    {id:"ea8",v:"avoid",name:"Tesco 10 British Mixed Weight Caged Eggs",brand:"Tesco",store:"Tesco",reason:"Explicitly caged. 750cm² per hen — smaller than an iPad. Can't spread wings, can't dust bathe. Still on sale in 2026 while Waitrose and M&S went cage-free in 2012.",alts:["Better Eggs Rich Yolk Free Range (Asda)","Aldi Free Range Eggs"]},
+    {id:"ea8",v:"avoid",name:"Colony cage eggs (shell code 3)",brand:"Various",store:"UK retail, where still sold",reason:"The first number stamped on a UK egg is the farming method: 0 organic, 1 free-range, 2 barn, 3 caged. Conventional battery cages were banned in 2012; enriched colony cages remain legal and give each hen a small fixed space. Cage-free is not the same as free-range: barn hens stay indoors. Organic and some pasture-raised systems add further rules such as organic feed and smaller flocks. Tesco reported in 2026 that it sells no cage eggs in the UK or ROI, so read the stamp on the pack rather than assuming every retailer has finished the same switch.",alts:["Better Eggs Rich Yolk Free Range (Asda)","Duchy Organic British Free Range"],checkedDate:"2026-12",sources:[{label:"Tesco Sustainability Report 2026",url:"https://www.tescoplc.com/media/yjmlhji0/tesco-sustainability-report-2026.pdf",note:"Company report covering Tesco UK and ROI cage-free sourcing."},{label:"BFREPA Live 2026: Tesco egg mix",url:"https://www.bfrepa.co.uk/news/tesco-free-range-76-of-eggs-as-welfare-leads-shopper-choice_515.html",note:"26 November 2026. Tesco said free range was 76% of egg volume, barn 15%, speciality 6%, organic 4%."}]},
     {id:"eb1",v:"buy",name:"Sainsbury's Woodland Eggs",brand:"Sainsbury's",store:"Sainsbury's",reason:"Woodland Trust partnership — minimum 20% tree cover in hen habitat. Real woodland environment, not a barren patch of dirt. Fully cage-free since 2020.",hl:"Best mainstream supermarket pick"},
     {id:"eb2",v:"buy",name:"Sainsbury's Taste the Difference Golden Yolk Eggs",brand:"Sainsbury's",store:"Sainsbury's",reason:"Woodland Trust partnership plus emphasis on yolk quality and flavour. One of the best options at a mainstream supermarket.",hl:"Best for flavour at a mainstream supermarket"},
     {id:"eb3",v:"buy",name:"Waitrose British Blacktail Free Range",brand:"Waitrose",store:"Waitrose",rating:"4.5/5",reason:"Blacktail breed ranges well outdoors. 85% of flocks have intact beaks. Waitrose bans beak trimming and financially incentivises producers who comply. Consistently rated 4.5/5.",hl:"Best welfare standards in mainstream retail"},
@@ -157,7 +218,7 @@ const CATS = [
     {id:"eb7",v:"buy",name:"Santi E-Rich Yolk Free Range",brand:"Santi",store:"Tesco, Ocado",reason:"Premium free range, deep orange yolks from genuine welfare standards. Recent taste awards. Good middle ground between mainstream free range and full organic pricing.",hl:"Best mid-range premium option"}
   ]},
   { id:"butter", name:"Butter", emoji:"🧈", products:[
-    {id:"ba1",v:"avoid",name:"Lurpak Spreadable",brand:"Lurpak (Arla Foods)",store:"All major supermarkets",reason:"Was 85%+ real butter. Now just 64% — some variants as low as 52%. Quietly diluted over 10 years while maintaining premium prices and luxury branding. Made by Arla (bovaer trial concerns). Pack sizes shrunk from 250g to 200g. Added vitamin D signals nutritional degradation.",alts:["Trewithen Dairy Salted Cornish Butter","Graham's Scottish Salted Butter"]},
+    {id:"ba1",v:"avoid",name:"Lurpak Spreadable",brand:"Lurpak (Arla Foods)",store:"All major supermarkets",reason:"The current UK slightly salted spreadable lists butter (64%), rapeseed oil, water, lactic culture and salt. It is a butter-and-oil blend made to spread from the fridge, not block butter. The current label does not list added vitamin D as an ingredient. Check the exact tub, because recipes and pack sizes can change.",alts:["Trewithen Dairy Salted Cornish Butter","Graham's Scottish Salted Butter"],checkedDate:"2026-12",sources:[{label:"Lurpak Spreadable Slightly Salted 250g product page",url:"https://www.lurpak.com/en-gb/products/lurpak-spreadable-slightly-salted-250g/",note:"Manufacturer label, checked December 2026: Butter (64%), Rapeseed Oil, Water, Lactic Culture, Salt."},{label:"Sainsbury's listing for Lurpak Slightly Salted Spreadable",url:"https://www.sainsburys.co.uk/groceries/product/lurpak-slightly-salted-spreadable-blend-of-butter-rapeseed-oil-250g",note:"Retailer ingredient list matches the manufacturer page."}]},
     {id:"ba2",v:"avoid",name:"Tesco Butterpack Spreadable",brand:"Tesco (Arla supply chain)",store:"Tesco",reason:"64% butter, rest is rapeseed oil and water. The name implies it's butter — it isn't. Arla supply chain means bovaer transparency concerns apply. Which batches? Which farms? Tesco won't say.",alts:["Tesco Finest West Country Butter with Sea Salt","Trewithen Dairy Salted Cornish Butter"]},
     {id:"ba3",v:"avoid",name:"Asda Extra Special Spreadable",brand:"Asda",store:"Asda",reason:"'Extra Special' branding promises quality craftsmanship. ~68% butter, rest rapeseed oil and water. Delivers industrially blended oil and butter. You're paying for the label.",alts:["Trewithen Dairy Salted Cornish Butter","Graham's Scottish Salted Butter"]},
     {id:"ba4",v:"avoid",name:"Kerrygold Spreadable",brand:"Kerrygold",store:"All major supermarkets",warn:"Block version is fine — only avoid the spreadable",reason:"50% butter, 20% rapeseed oil. Trades on grass-fed reputation while being half industrial oil. 2023: foil wrappers found to contain PFAS forever chemicals (some US states temporarily banned sales). Block version is still genuine.",alts:["Kerrygold Block Butter (excellent)","Trewithen Dairy Salted Cornish Butter"]},
@@ -669,30 +730,30 @@ const CATS = [
     {id:"bra3",v:"avoid",name:"Sainsbury's Bakery White Bloomer",brand:"Sainsbury's",store:"Sainsbury's",reason:"Sainsbury's own allergen guidance explicitly tells allergy sufferers to avoid ALL in-store bakery products due to cross-contamination risk. Contains added wheat gluten — a signal of cheap flour or a process too rushed for natural gluten development.",alts:["Sainsbury's Stonebaked Ciabatta Rolls","Jason's Sourdough"]},
     {id:"bra4",v:"avoid",name:"Waitrose Braces White Bloomer with Added Sourdough",brand:"Waitrose",store:"Waitrose",reason:"Only 1.8% sourdough. Contains calcium propionate preservative — real sourdough doesn't need preservatives (fermentation is its own natural preservative). Standard industrial bread at a 30–40% premium. Waitrose knows how to make real sourdough — they just chose not to here.",alts:["Waitrose No. 1 Sourdough","Jason's Sourdough"]},
     {id:"bra5",v:"avoid",name:"Asda The Bakery White Farmhouse Loaf",brand:"Asda",store:"Asda",reason:"Palm oil listed three separate times (rapeseed oil, palm fat, palm oil) to make each appear lower on the ingredient list. Add them together and palm products are a main ingredient. Also contains E471 emulsifier and calcium propionate (E282) — linked to irritability and attention problems in children.",alts:["M&S Only 6 Ingredients","Jason's Sourdough"]},
-    {id:"bra6",v:"avoid",name:"Co-op In-Store Freshly Baked Bread",brand:"Co-op",store:"Co-op",reason:"Frozen factory dough reheated in-store — a 'loaf tanning salon'. Real Bread Campaign filed formal complaints against Co-op specifically, and won. Co-op positions itself as ethical while using identical deceptive practices as every other chain.",alts:["Jason's Sourdough","M&S Only 6 Ingredients"]},
+    {id:"bra6",v:"avoid",name:"Co-op In-Store Freshly Baked Bread",brand:"Co-op",store:"Co-op",reason:"The Real Bread Campaign has long described some supermarket “freshly baked” loaves as bake-off bread: dough made elsewhere, then finished in store. In 2024 the Campaign complained to trading standards about Co-op using “freshly baked today” for products manufactured elsewhere. Sustain reported on 9 September 2026 that the complaint was closed. The Primary Authority did not require Co-op to change the product descriptions. If you want bread mixed and baked from scratch on site, ask the bakery or buy a loaf with a full ingredient list and a named baker.",alts:["Jason's Sourdough","M&S Only 6 Ingredients"],checkedDate:"2026-12",sources:[{label:"Sustain / Real Bread Campaign, 9 September 2026",url:"https://www.sustainweb.org/news/sep26-co-op-case-highlights-consumer-protection-needs/",note:"Campaign report: complaint closed; no required changes to Co-op descriptions."}]},
     {id:"bra7",v:"avoid",name:"Tesco HW Nevill Bread (In-Store Bakery)",brand:"Tesco",store:"Tesco",reason:"HW Nevill was a real bakery founded 1872 — now defunct. Tesco resurrected the name for industrial bread. The original bakery predates the Chorleywood process by 90 years. Real Bread Campaign: 'It is definitely not the bread first baked in 1872.' Zombie brand marketing.",alts:["Jason's Sourdough","M&S Collection Crafted Sourdough"]},
     {id:"bra8",v:"avoid",name:"Aldi In-Store Bakery Sourdough",brand:"Aldi",store:"Aldi",reason:"Contains commercial yeast — not real sourdough. Often contains vinegar to fake the tangy flavour. None of the gut health or digestive benefits of proper 24-hour fermentation. Premium price for industrial shortcut.",alts:["Jason's Sourdough","Morrisons The Best Sourdough Bloomer"]},
     {id:"bra9",v:"avoid",name:"Tesco White Bloomer (In-Store Bakery)",brand:"Tesco",store:"Tesco",reason:"Contains sodium hydroxide — caustic soda, the same chemical used in industrial drain cleaners — as an acidity regulator. Also emulsifiers, preservatives, and palm oil. Stays soft for a week because chemicals prevent natural staling. Real bread goes stale in 1–2 days.",alts:["Jason's Sourdough","M&S Only 6 Ingredients"]},
     {id:"bra10",v:"avoid",name:"Morrisons In-Store Freshly Baked Bread (standard)",brand:"Morrisons",store:"Morrisons",warn:"Morrisons The Best sourdough range is fine — this is about standard in-store bakery",reason:"Frozen factory dough shipped from central facility, thawed and browned in-store. Legally 'freshly baked' because the final browning happens on-site. The bakery smell pumping through the store is engineered to influence purchasing behaviour.",alts:["Morrisons The Best White Sourdough Bloomer","Jason's Sourdough"]},
     {id:"brb1",v:"buy",name:"Jason's Sourdough (all varieties)",brand:"Jason's",store:"Tesco, Sainsbury's, Asda, Morrisons, Ocado",reason:"Baking since 1906. 4th generation master baker. Ingredients: wheat flour, water, rye flour, salt, fermented wheat flour. Full 24-hour fermentation. No commercial yeast. No additives. No shortcuts whatsoever.",hl:"Best bread you can buy in a supermarket — full stop"},
     {id:"brb2",v:"buy",name:"M&S Collection Crafted White Sourdough",brand:"M&S",store:"M&S",reason:"Ingredients: wheat flour, water, rye flour, sea salt, sourdough culture. No commercial yeast. No vinegar. No preservatives. Properly fermented. Real digestive benefits. Proves a major chain can make real sourdough when they choose to.",hl:"Best real sourdough in a mainstream supermarket"},
-    {id:"brb3",v:"buy",name:"M&S Only 6 Ingredients White Sliced",brand:"M&S",store:"M&S",reason:"Ingredients: flour, water, salt, yeast, rapeseed oil, fermented wheat flour. No E-numbers. No emulsifiers. No preservatives. Launched to prove clean bread is possible at supermarket scale — and it is.",hl:"Best clean everyday sliced bread"},
+    {id:"brb3",v:"buy",name:"M&S Only 6 Ingredients White Sliced",brand:"M&S",store:"M&S",reason:"The current M&S label lists six ingredients: wheatflour, water, salt, malted wheatflour, fermented wheatflour and vitamin D yeast. The wheatflour is fortified, as UK white flour usually is, with calcium, iron and B vitamins. No rapeseed oil, emulsifier or preservative is listed. It uses yeast as well as fermented wheatflour, so it is not a traditional sourdough.",hl:"Best clean everyday sliced bread",checkedDate:"2026-12",sources:[{label:"M&S Only 6 Ingredients White Sliced Toasting Loaf",url:"https://www.marksandspencer.com/food/only-6-ingredients-white-sliced-toasting-loaf/p/fdp60728314",note:"Current retailer label checked December 2026."},{label:"Ocado listing for the same M&S loaf",url:"https://www.ocado.com/products/m-s-only-6-ingredients-white-sliced-toasting-loaf/649139011",note:"Ingredient list matches M&S, including vitamin D yeast and fortified wheatflour."}]},
     {id:"brb4",v:"buy",name:"Waitrose No. 1 Sourdough Range",brand:"Waitrose No. 1",store:"Waitrose",reason:"Ingredients: flour, water, salt, sourdough starter. No added yeast. Proper fermentation. No shortcuts. The stark contrast to Waitrose's own Braces bloomer — same supermarket, completely different standard.",hl:"Best Waitrose bread — ignore everything else in their bakery"},
     {id:"brb5",v:"buy",name:"Morrisons The Best White Sourdough Bloomer (400g)",brand:"Morrisons The Best",store:"Morrisons",reason:"Ingredients: wheat flour, water, salt, malted barley flour. No emulsifiers, no preservatives, no added gluten. Real sourdough at a more accessible price than M&S or Waitrose.",hl:"Best value real sourdough"},
     {id:"brb6",v:"buy",name:"Sainsbury's Stonebaked Ciabatta Rolls",brand:"Sainsbury's",store:"Sainsbury's",reason:"Ingredients: wheat flour, water, olive oil (3%), fermented wheat flour, malted wheat flour, salt, yeast. No palm oil, no emulsifiers, no preservatives. Same supermarket as the allergen-warning bloomer — completely different standard.",hl:"Best Sainsbury's bakery product — avoid everything else"}
   ]},
   { id:"emulsifiers", name:"Emulsifier Watch", emoji:"⚠️", products:[
     {id:"em1",v:"avoid",name:"Müller Bliss Mascarpone Yogurt",brand:"Müller",store:"All major",reason:"5 additives: E472B, modified starch, gelatine, pectins, carmine. Mascarpone-inspired texture created entirely from additives — no real mascarpone. Real mascarpone is cream and acid — two ingredients.",alts:["Plain full-fat Greek yogurt + real fruit"]},
-    {id:"em3",v:"avoid",name:"Frijj Milkshake",brand:"Müller",store:"All major",reason:"Modified starch, stabilisers. Children's product. Heavily processed dairy with additives marketed as a healthy fun drink. Müller hooks children young and builds lifelong customers.",alts:["Real milk + cocoa powder"]},
-    {id:"em4",v:"avoid",name:"Yazoo Milkshake",brand:"Yazoo",store:"All major",reason:"Carrageenan — linked to 32% higher breast cancer risk. Targeted at children. Shelf-stable via chemistry, not refrigeration. Real chocolate milk is just milk and chocolate.",alts:["Real milk"]},
-    {id:"em5",v:"avoid",name:"Grenade Carb Killa Bars",brand:"Grenade",store:"All major",reason:"Lecithin, modified starch, artificial sweeteners. Ultra-processed despite sports nutrition branding. 'Carb Killa' is accurate — it's also killing your gut bacteria.",alts:["Real food snacks — nuts, eggs, Greek yogurt"]},
+    {id:"em3",v:"avoid",name:"Frijj Milkshake",brand:"Müller",store:"All major",reason:"A sweetened flavoured milk drink that uses modified starch and stabilisers for texture. It is sold in a format that appeals to children and teenagers. Compare sugar per bottle with plain milk, and treat it as a sweet drink rather than a staple.",alts:["Real milk + cocoa powder"],checkedDate:"2026-12",sources:[{label:"Food Truth copy review, December 2026",note:"Unsupported marketing claim removed. Confirm the current bottle, because recipes change."}]},
+    {id:"em4",v:"avoid",name:"Yazoo Milkshake",brand:"Yazoo",store:"All major",reason:"A sweetened, shelf-stable milkshake that commonly uses carrageenan as a stabiliser. The 2024 NutriNet-Santé observational study of about 92,000 adults reported an association between higher carrageenan intake and breast cancer risk (hazard ratio 1.28 for E407). That is association, not proven causation. Check the current bottle, and compare sugar with plain milk.",alts:["Real milk"],checkedDate:"2026-12",sources:[{label:"Sellem et al., PLOS Medicine, 2024 — NutriNet-Santé emulsifiers and cancer",url:"https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.1004338",note:"Independent observational cohort. Association only; confirm carrageenan on the current pack."}]},
+    {id:"em5",v:"avoid",name:"Grenade Carb Killa Bars",brand:"Grenade",store:"All major",reason:"These bars typically list lecithin, modified starch and sweeteners to keep a low-sugar, high-protein snack stable. That is a formulated sports bar, not a whole-food snack. Check the current wrapper for the sweetener and fibre blend if digestion matters to you.",alts:["Real food snacks — nuts, eggs, Greek yogurt"],checkedDate:"2026-12",sources:[{label:"Food Truth copy review, December 2026",note:"Unsupported gut-harm wording removed. Confirm the current wrapper."}]},
     {id:"em6",v:"avoid",name:"Fulfil Protein Bars",brand:"Fulfil",store:"All major",reason:"Soy lecithin, glycerol, xanthan gum, maltitol (causes bloating and digestive distress). Multiple emulsifier sources in one bar. You're eating this thinking you're supporting muscle growth. You're supporting gut inflammation.",alts:["Real food snacks"]},
-    {id:"em7",v:"avoid",name:"Elmlea Double Alternative to Cream",brand:"Elmlea",store:"All major",reason:"Five emulsifiers/stabilisers: soy lecithin, sucrose esters, xanthan gum, locust bean gum, carrageenan (breast cancer link). Real double cream is one ingredient. Elmlea is vegetable oils and water held together with five chemicals.",alts:["Real double cream"]},
+    {id:"em7",v:"avoid",name:"Elmlea Double Alternative to Cream",brand:"Elmlea",store:"All major",reason:"Elmlea is a vegetable-oil cream alternative held together with several emulsifiers and stabilisers, typically including soy lecithin, sucrose esters, xanthan gum, locust bean gum and carrageenan. Double cream is usually just cream. The 2024 NutriNet-Santé cohort reported an association between higher carrageenan intake and breast cancer risk; that is observational evidence, not proof that this carton causes cancer. Check the current label.",alts:["Real double cream"],checkedDate:"2026-12",sources:[{label:"Sellem et al., PLOS Medicine, 2024 — NutriNet-Santé emulsifiers and cancer",url:"https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.1004338",note:"Independent observational cohort. Association only."}]},
     {id:"em8",v:"avoid",name:"English Cheesecake Co. Cookies & Cream (Vegan)",brand:"English Cheesecake Co.",store:"Various",reason:"Sugar esters of fatty acids, mono- and diglycerides from multiple sources. More emulsifiers than a dairy cheesecake. The vegan paradox: avoiding animal products leads to more ultra-processed additives.",alts:["Homemade or small-batch dairy cheesecake"]},
     {id:"em9",v:"avoid",name:"I Can't Believe It's Not Butter",brand:"Unilever",store:"All major",reason:"Mono- and diglycerides, lecithins. Without emulsifiers it would be a jar of separated oil and water. Not a butter alternative — a chemistry experiment marketed as one.",alts:["Real butter"]},
-    {id:"em10",v:"avoid",name:"Hovis Best of Both",brand:"Hovis",store:"All major",reason:"E472E, E471, E322 (rapeseed lecithin) — three emulsifiers. E471 linked to 46% higher prostate cancer risk (2024, 92,000-person study). Same emulsifier stack across the entire Hovis packaged bread range.",alts:["Jason's Sourdough","Fresh bakery bread"]},
-    {id:"em11",v:"avoid",name:"Califia Farms Unsweetened Almond & Vanilla",brand:"Califia Farms",store:"Various",reason:"Guar gum, gellan gum. Removing sugar doesn't remove the emulsifiers. Still gut-damaging. Premium price for unsweetened emulsifier delivery.",alts:["Homemade almond milk"]},
-    {id:"em12",v:"avoid",name:"Weight Watchers Thick Sliced White Bread",brand:"Weight Watchers",store:"All major",reason:"E472E, E471 — the emulsifier linked to 46% higher prostate cancer risk and metabolic syndrome. People buying diet bread to lose weight are potentially gaining weight via gut microbiome damage. A profound betrayal.",alts:["Jason's Sourdough","M&S Only 6 Ingredients"]},
+    {id:"em10",v:"avoid",name:"Hovis Best of Both",brand:"Hovis",store:"All major",reason:"Packaged Hovis loaves commonly list emulsifiers such as E472E, E471 and lecithin (E322) to keep the crumb soft. A 2024 NutriNet-Santé paper followed about 92,000 French adults and reported an association between higher E471 intake and prostate cancer risk (hazard ratio 1.46). That is an independent observational cohort, not proof that this loaf causes cancer. Check the current bag, because recipes change.",alts:["Jason's Sourdough","Fresh bakery bread"],checkedDate:"2026-12",sources:[{label:"Sellem et al., PLOS Medicine, 2024 — NutriNet-Santé emulsifiers and cancer",url:"https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.1004338",note:"Independent observational cohort, publicly funded (French health and research agencies, INCa, ERC). Association, not proven causation."}]},
+    {id:"em11",v:"avoid",name:"Califia Farms Unsweetened Almond & Vanilla",brand:"Califia Farms",store:"Various",reason:"This unsweetened carton still uses gums such as guar and gellan to keep the drink stable. Removing sugar does not remove those texture ingredients. If you want a shorter almond drink, compare the current label with cartons that list only water, almonds and salt.",alts:["Homemade almond milk"],checkedDate:"2026-12",sources:[{label:"Food Truth copy review, December 2026",note:"Unsupported gut-harm wording removed. Confirm the current carton."}]},
+    {id:"em12",v:"avoid",name:"Weight Watchers Thick Sliced White Bread",brand:"Weight Watchers",store:"All major",reason:"Diet-positioned sliced bread often still uses emulsifiers such as E472E and E471 to keep the loaf soft. The 2024 NutriNet-Santé observational study of about 92,000 adults found associations between higher E471 intake and some cancer risks; it did not prove that this bread causes weight gain or cancer. Compare the current ingredient list with a shorter-recipe loaf.",alts:["Jason's Sourdough","M&S Only 6 Ingredients"],checkedDate:"2026-12",sources:[{label:"Sellem et al., PLOS Medicine, 2024 — NutriNet-Santé emulsifiers and cancer",url:"https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.1004338",note:"Independent observational cohort. Association only."}]},
     {id:"em13",v:"avoid",name:"Müller Light Yogurt",brand:"Müller",store:"All major",reason:"Modified starch, aspartame/sucralose. Remove fat → remove texture → replace texture with chemistry and sweeteners. Research shows artificial sweeteners disrupt gut bacteria and increase sugar cravings.",alts:["Plain full-fat Greek yogurt"]},
     {id:"em14",v:"avoid",name:"M&S Made Without Iced & Spiced Buns (Gluten-Free)",brand:"M&S",store:"M&S",reason:"E470A, E471, E472C, E435 — five emulsifiers. Gluten-free products often have MORE emulsifiers, not fewer. People with coeliac disease buying these think they're getting a cleaner product. They're getting the most emulsifier-heavy item in the bakery section.",alts:["Check labels carefully — gluten-free doesn't mean additive-free"]},
     {id:"em15",v:"avoid",name:"Pataks Plain Chapatis",brand:"Pataks",store:"All major",reason:"E472E, E471. Chapatis are flour, water, salt — made without emulsifiers for thousands of years. Added purely for weeks of shelf life in plastic packaging. Cultural food vandalism.",alts:["Homemade chapatis","Fresh bakery chapatis"]},
@@ -702,11 +763,11 @@ const CATS = [
     {id:"em19",v:"avoid",name:"Califia Farms Double Espresso Cold Brew",brand:"Califia Farms",store:"Various",reason:"Guar gum, gellan gum. Coffee + almond milk. You could make this at home for 20p. Brew coffee. Add milk. Done. Guar gum is there so it lasts weeks on a shelf.",alts:["Brew your own coffee + real milk"]},
     {id:"em23",v:"avoid",name:"McVitie's Chocolate Digestives",brand:"McVitie's",store:"All major",reason:"Soy lecithin, E471, E472E. Plain digestives have fewer additives — the chocolate coating adds the most. McVitie's made biscuits without modern emulsifiers for over a century. Then shareholders wanted better margins.",alts:["Plain digestives (fewer additives)","Oatcakes"]},
     {id:"em25",v:"avoid",name:"Sainsbury's 12 Millionaire Shortbread Squares",brand:"Sainsbury's",store:"Sainsbury's",reason:"Three separate emulsifiers — one in each layer (biscuit, caramel, chocolate). Your grandmother's millionaire shortbread was butter, condensed milk, chocolate, flour. No emulsifiers needed — but it had to be eaten within days.",alts:["Homemade","Fresh bakery"]},
-    {id:"em26",v:"avoid",name:"Alpro Original Almond Milk",brand:"Alpro",store:"All major",reason:"Lecithin, guar gum, gellan gum — three emulsifiers. About 2–3% almonds, rest is water and emulsifiers. Barista version adds carrageenan. You're paying £3 for a litre of water with a handful of almonds and gut-damaging chemicals.",alts:["Homemade almond milk","Real dairy milk"]},
+    {id:"em26",v:"avoid",name:"Alpro Original Almond Milk",brand:"Alpro",store:"All major",reason:"Almond drinks are mostly water with a small almond percentage, plus stabilisers such as lecithin, guar gum or gellan gum depending on the carton. Some barista versions also use carrageenan. The 2024 NutriNet-Santé cohort reported an association between higher carrageenan intake and breast cancer risk; that is observational evidence, not proof of harm from one carton. Check the current label if you want a shorter recipe.",alts:["Homemade almond milk","Real dairy milk"],checkedDate:"2026-12",sources:[{label:"Sellem et al., PLOS Medicine, 2024 — NutriNet-Santé emulsifiers and cancer",url:"https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.1004338",note:"Independent observational cohort. Carrageenan association with breast cancer; not proven causation."}]},
     {id:"em27",v:"avoid",name:"Bertolli Light Olive Spread",brand:"Bertolli",store:"All major",reason:"Mono- and diglycerides, lecithin. The olive oil is diluted with rapeseed and palm oil. Mediterranean imagery. Heart-healthy marketing. An emulsifier delivery system with an olive oil sticker on it.",alts:["Real butter","Real olive oil (for cooking)"]},
     {id:"em28",v:"avoid",name:"Müller Corner Yogurt",brand:"Müller",store:"All major",reason:"5 emulsifiers/thickeners. Up to 21g sugar per pot — more than a Mars bar. Marketed directly at children. Packed in school lunchboxes. Real yogurt is milk and bacterial cultures. That's it.",alts:["Plain yogurt + real fruit"]},
     {id:"em29",v:"avoid",name:"Stork Original Baking Spread",brand:"Stork",store:"All major",reason:"Lecithin, mono- and diglycerides. Vegetable oils held together with emulsifiers to mimic butter texture. Marketed for decades as better for baking than butter — none of that is true. Real butter is one ingredient.",alts:["Real butter"]},
-    {id:"em30",v:"avoid",name:"Warburtons Wholemeal Medium Bread",brand:"Warburtons",store:"All major",reason:"E472E, E481, E471 — three emulsifiers. E471 linked to 46% higher prostate cancer risk. Millions of families buy this thinking they're making the healthy choice. The same emulsifier stack runs across the entire Warburtons range.",alts:["Jason's Sourdough","M&S Only 6 Ingredients","Fresh bakery bread"]}
+    {id:"em30",v:"avoid",name:"Warburtons Wholemeal Medium Bread",brand:"Warburtons",store:"All major",reason:"Many packaged Warburtons loaves list emulsifiers such as E472E, E481 and E471 to keep the crumb soft. Wholemeal flour does not cancel those additives. The 2024 NutriNet-Santé study of about 92,000 adults reported an association between higher E471 intake and prostate cancer risk; it is observational and does not prove this loaf causes harm. Check the current bag.",alts:["Jason's Sourdough","M&S Only 6 Ingredients","Fresh bakery bread"],checkedDate:"2026-12",sources:[{label:"Sellem et al., PLOS Medicine, 2024 — NutriNet-Santé emulsifiers and cancer",url:"https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.1004338",note:"Independent observational cohort, publicly funded. Association, not proven causation."}]}
   ]},
   { id:"plant-milk", name:"Plant-Based Milk", emoji:"🥛", products:[
     {id:"pma1",v:"avoid",name:"Oatly Barista Edition",brand:"Oatly",store:"All major supermarkets",reason:"Only 10% oats. The current UK recipe also contains rapeseed oil and dipotassium phosphate to improve richness, stability and coffee performance. It has 3.4g sugars per 100ml and just 1.1g protein — useful for frothing, but not a simple oats-and-water drink.",alts:["Plenish Organic Almond M*lk","Califia Farms Organic Unsweetened Oat"]},
@@ -794,16 +855,16 @@ const INSIGHTS = {
   emulsifiers:{
     headline:"The Emulsifier Problem",
     facts:[
-      "E471 (mono- & diglycerides): 2024 study of 92,000 people — linked to 46% higher prostate cancer risk",
-      "Carrageenan: linked to 32% higher breast cancer risk. In ice cream, milkshakes, plant milks.",
-      "2024 human study: just 2 weeks of eating emulsifiers caused measurable gut damage",
+      "E471 (mono- and diglycerides): a 2024 NutriNet-Santé observational study of about 92,000 French adults reported an association with higher prostate cancer risk (HR 1.46). Association is not proven causation.",
+      "Carrageenan (E407): the same 2024 cohort reported an association with breast cancer risk (HR 1.28). Found in some ice creams, milkshakes and plant drinks.",
+      "Human feeding studies on emulsifiers are short and small; they do not prove that every product containing an emulsifier damages the gut.",
       "Over 51% of UK supermarket food contains emulsifiers — you're getting them by default",
       "IBS has doubled in the UK in 20 years, rising in parallel with emulsifier consumption",
       "Processing aid loophole: enzymes used in bread don't appear on labels — Federation of Bakers admits they can't make industrial bread without them"
     ],
     labels:[
-      {n:"E471 (mono- & diglycerides)",c:"red",d:"46% higher prostate cancer risk (92,000-person study, 2024). In bread, chocolate, spreads, cakes."},
-      {n:"Carrageenan",c:"red",d:"32% higher breast cancer risk. In ice cream, milkshakes, plant milks, protein products."},
+      {n:"E471 (mono- & diglycerides)",c:"red",d:"2024 NutriNet-Santé observational cohort (~92,000 adults): higher intake associated with prostate cancer risk. Not proven causation. Common in bread, chocolate, spreads and cakes."},
+      {n:"Carrageenan",c:"red",d:"Same 2024 observational cohort: higher intake associated with breast cancer risk. Check ice cream, milkshakes and plant drinks."},
       {n:"E472E / E472B / E481",c:"red",d:"Gut barrier disruption. Common in bread, baked goods, yogurts."},
       {n:"Guar/Gellan/Xanthan gum",c:"orange",d:"Gut microbiome disruption. Common in plant milks, spreads, protein bars."}
     ]
@@ -1177,6 +1238,7 @@ function applyUnlockFromUrl() {
   const params = new URLSearchParams(window.location.search);
   if (params.get('unlock') === '1' || params.get('session_id')) {
     setUnlocked();
+    if (typeof buildSearchIndex === 'function') buildSearchIndex();
     params.delete('unlock');
     params.delete('session_id');
     const clean = window.location.pathname + (params.toString() ? '?' + params.toString() : '') + window.location.hash;
@@ -1197,9 +1259,9 @@ const ORIGINAL_DID_YOU_KNOW = {
   ea3:{type:'welfare',text:'Barn eggs are code 2. The hens are cage-free but live indoors; the baseline legal stocking-density limit for non-cage systems is nine hens per square metre of usable area.'},
   ea4:{type:'welfare',text:'“Barn” means the hens can move around inside a building, but it does not provide outdoor access. Look for code 1 or 0 if ranging outside matters to you.'},
   ea5:{type:'welfare',text:'“Free-range” does not promise a small flock. RSPCA Assured free-range standards permit flocks of up to 16,000 hens, while Soil Association organic standards cap a flock at 3,000.'},
-  ea6:{type:'welfare',text:'Code 3 now means an enriched or colony cage. Conventional battery cages were banned in 2012, but enriched cages remain legal and provide at least 750cm² per hen, of which 600cm² must be usable.'},
+  ea6:{type:'welfare',text:'Barn eggs are code 2: cage-free, but the hens stay indoors. Cage-free is not the same as free-range. Look for code 1 or 0 if outdoor access matters.'},
   ea7:{type:'welfare',text:'A barn system avoids cages but still keeps hens indoors for their laying lives. The official shell stamp—code 2—is a clearer welfare clue than a farm-style brand name.'},
-  ea8:{type:'welfare',text:'The 750cm² legal cage allowance includes only 600cm² of usable area per hen. Enriched cages must add a nest, litter and perches, but they are still cage systems with tightly limited space.'},
+  ea8:{type:'welfare',text:'The first digit on the shell is the farming method: 0 organic, 1 free-range, 2 barn, 3 caged. Enriched colony cages remain legal in the UK even where some retailers have gone cage-free.'},
   eb1:{type:'welfare',text:'Woodland cover can be a meaningful range feature: official free-range guidance says hens should be able to reach vegetated open-air runs with appropriate overhead cover. Check the current pack for the scheme details.'},
   eb2:{type:'welfare',text:'Tree and shrub cover can encourage hens to move away from the shed and use more of an outdoor range. “Golden yolk”, however, describes the egg—not the farming system—so also check the shell code.'},
   eb3:{type:'welfare',text:'An intact-beak commitment matters. Defra says mutilations can cause pain and that routine beak trimming should stop as soon as reasonably possible, with better flock management used to prevent injurious pecking.'},
@@ -1238,11 +1300,11 @@ const ORIGINAL_DID_YOU_KNOW = {
   // Bread.
   bra1:{type:'label',text:'“Sourdough” is not a tightly protected retail term in the UK. The reviewed Lidl loaf also used commercial yeast, so check whether a starter provides the fermentation rather than relying on the name.'},
   bra4:{type:'label',text:'“With added sourdough” can mean sourdough is a minor ingredient rather than the main fermentation method. The reviewed Braces bloomer declared only 1.8% sourdough.'},
-  bra6:{type:'process',text:'“Freshly baked” can describe the final bake in store even when dough was mixed, shaped and frozen at a central factory. Ask whether the loaf was made from scratch on site.'},
+  bra6:{type:'process',text:'“Freshly baked” can describe the final bake in store even when dough was mixed elsewhere. In September 2026 the Real Bread Campaign’s trading-standards complaint about Co-op wording was closed with no required changes. Ask whether the loaf was made from scratch on site.'},
   bra7:{type:'label',text:'HW Nevill began as a real Victorian bakery, but on this product it functions as a Tesco-owned heritage-style brand. An old date on the packaging does not identify today’s producer or method.'},
   bra10:{type:'process',text:'An in-store oven does not necessarily mean an in-store bakery. Some loaves arrive frozen or part-baked and receive only their final bake or browning in the supermarket.'},
   brb1:{type:'process',text:'The reviewed Jason’s loaf used a 24-hour fermentation and no commercial yeast. Long fermentation is a production method; it can be checked more reliably from the maker’s process and ingredient list than the word “artisan”.'},
-  brb3:{type:'label',text:'“Only 6 Ingredients” is a claim you can verify immediately against the list. The reviewed loaf contained flour, water, salt, yeast, rapeseed oil and fermented wheat flour, with no emulsifier or preservative listed.'},
+  brb3:{type:'label',text:'“Only 6 Ingredients” is a claim you can verify immediately against the list. The current M&S loaf lists wheatflour, water, salt, malted wheatflour, fermented wheatflour and vitamin D yeast. UK white flour is also fortified with calcium, iron and B vitamins.'},
 
   // Emulsifiers — explain their technical role without turning presence into a safety claim.
   em1:{type:'ingredient',text:'The reviewed “mascarpone” yoghurt did not list mascarpone. Emulsifier, starch, gelatine and pectin helped create the rich texture, while carmine—made from cochineal insects—provided colour.'},
@@ -1389,13 +1451,29 @@ function productTruth(p, categoryInsight) {
 
 // ─── INIT ────────────────────────────────────────────────────────────────────
 
+function visibleProducts() {
+  return ALL.filter(canViewProduct);
+}
+
+function refreshCounts() {
+  const visible = visibleProducts();
+  const lockedCount = ALL.length - visible.length;
+  document.getElementById('heroCount').textContent = ALL.length;
+  document.getElementById('heroCatCount').textContent = CATS.length;
+  document.getElementById('catCountMobile').textContent = CATS.length;
+  document.getElementById('cntAll').textContent = ALL.length;
+  document.getElementById('cntBuy').textContent = visible.filter(p=>p.v==='buy').length;
+  document.getElementById('cntAvoid').textContent = visible.filter(p=>p.v==='avoid').length;
+  document.getElementById('cntFacts').textContent = visible.filter(p=>p.didYouKnow).length;
+  const lockedWrap = document.getElementById('cntLockedWrap');
+  document.getElementById('cntLocked').textContent = lockedCount;
+  lockedWrap.style.display = lockedCount ? 'inline-flex' : 'none';
+}
+
 function init() {
   applyUnlockFromUrl();
-  document.getElementById('heroCount').textContent = ALL.length;
-  document.getElementById('cntAll').textContent = ALL.length;
-  document.getElementById('cntBuy').textContent = ALL.filter(p=>p.v==='buy').length;
-  document.getElementById('cntAvoid').textContent = ALL.filter(p=>p.v==='avoid').length;
-  document.getElementById('cntFacts').textContent = ALL.filter(p=>p.didYouKnow).length;
+  buildSearchIndex();
+  refreshCounts();
   buildCatPills();
   render();
   wireEvents();
@@ -1404,19 +1482,38 @@ function init() {
 function buildCatPills() {
   const wrap = document.getElementById('catPills');
   // All pill — free staples follow first so shoppers see them at the top
-  wrap.innerHTML = `<button class="cpill" data-c="all" style="display:flex;align-items:center;gap:.4rem;padding:.35rem .85rem;border-radius:9999px;font-size:.8rem;font-weight:600;cursor:pointer;border:1px solid #16a34a;background:#15803d;color:#fff;transition:all .15s">All categories</button>`;
+  wrap.innerHTML = `<button class="cpill" type="button" data-c="all" style="display:flex;align-items:center;gap:.4rem;padding:.45rem .95rem;border-radius:9999px;font-size:1rem;font-weight:600;cursor:pointer;border:1px solid #16a34a;background:#15803d;color:#fff;transition:all .15s">All categories</button>`;
   categoriesForPills().forEach(c => {
     const free = FREE_CAT_IDS.has(c.id);
     const btn = document.createElement('button');
     btn.className = 'cpill';
+    btn.type = 'button';
     btn.dataset.c = c.id;
     btn.style.cssText = free
-      ? 'display:flex;align-items:center;gap:.4rem;padding:.35rem .85rem;border-radius:9999px;font-size:.8rem;font-weight:600;cursor:pointer;border:1px solid #14532d;background:#052e16;color:#86efac;transition:all .15s'
-      : 'display:flex;align-items:center;gap:.4rem;padding:.35rem .85rem;border-radius:9999px;font-size:.8rem;font-weight:600;cursor:pointer;border:1px solid #2a2d3e;background:#141720;color:#94a3b8;transition:all .15s';
-    const freeHint = free ? '<span style="font-size:.65rem;font-weight:700;color:#4ade80;background:#052e16;border:1px solid #14532d;padding:.05rem .35rem;border-radius:9999px">Free</span>' : '';
-    btn.innerHTML = `${c.emoji} ${c.name} ${freeHint}<span style="background:#1e2230;color:#475569;font-size:.7rem;padding:.1rem .45rem;border-radius:9999px">${c.products.length}</span>`;
+      ? 'display:flex;align-items:center;gap:.4rem;padding:.45rem .95rem;border-radius:9999px;font-size:1rem;font-weight:600;cursor:pointer;border:1px solid #14532d;background:#052e16;color:#86efac;transition:all .15s'
+      : 'display:flex;align-items:center;gap:.4rem;padding:.45rem .95rem;border-radius:9999px;font-size:1rem;font-weight:600;cursor:pointer;border:1px solid #2a2d3e;background:#141720;color:#cbd5e1;transition:all .15s';
+    const freeHint = free ? '<span style="font-size:.9rem;font-weight:700;color:#4ade80;background:#052e16;border:1px solid #14532d;padding:.05rem .35rem;border-radius:9999px">Free</span>' : '';
+    btn.innerHTML = `${c.emoji} ${c.name} ${freeHint}<span style="background:#1e2230;color:#e2e8f0;font-size:.95rem;padding:.1rem .45rem;border-radius:9999px">${c.products.length}</span>`;
     wrap.appendChild(btn);
   });
+  updateActiveCatLabel();
+}
+
+function updateActiveCatLabel() {
+  const label = document.getElementById('activeCatLabel');
+  if (!label) return;
+  if (activeCat === 'all') label.textContent = 'All categories';
+  else {
+    const cat = CATS.find(c => c.id === activeCat);
+    label.textContent = cat ? cat.name : 'All categories';
+  }
+}
+
+function setCatDrawer(open) {
+  const pills = document.getElementById('catPills');
+  const toggle = document.getElementById('catToggle');
+  pills.classList.toggle('is-open', open);
+  toggle.setAttribute('aria-expanded', String(open));
 }
 
 // ─── FILTER ──────────────────────────────────────────────────────────────────
@@ -1505,17 +1602,29 @@ function truthSearchText(p) {
   return [p.truth.headline,p.truth.basis,...(p.truth.facts || []),...(p.truth.labels || []).flatMap(l=>[l.n,l.d])].filter(Boolean).join(' ');
 }
 
-const SEARCH_INDEX = new Map(ALL.map(p => {
-  const fields = [
-    [p.name,150],[p.brand,100],[`${p.catName} ${SEARCH_CATEGORY_ALIASES[p.catId] || ''}`,95],[p.store,60],
-    [p.v === 'buy' ? 'good pick buy recommended worth buying best choice healthy' : 'avoid bad warning worst flagged unhealthy',140],
-    [p.didYouKnow?.text,70],[p.warn,65],[p.reason,55],[(p.alts || []).join(' '),45],[p.hl,45],[truthSearchText(p),40]
-  ].filter(([value])=>value).map(([value,weight]) => {
-    const normal = normaliseSearch(value);
-    return {value:normal,words:new Set(normal.split(' ').filter(Boolean)),weight};
+function verdictSearchField(p) {
+  if (!canViewProduct(p)) return ['locked unlock', 140];
+  return [p.v === 'buy' ? 'good pick buy recommended worth buying best choice healthy' : 'avoid bad warning worst flagged unhealthy', 140];
+}
+
+function buildSearchIndex() {
+  SEARCH_INDEX.clear();
+  ALL.forEach(p => {
+    const fields = [
+      [p.name,150],[p.brand,100],[`${p.catName} ${SEARCH_CATEGORY_ALIASES[p.catId] || ''}`,95],[p.store,60],
+      verdictSearchField(p),
+      [canViewProduct(p) ? p.didYouKnow?.text : '',70],[canViewProduct(p) ? p.warn : '',65],[canViewProduct(p) ? p.reason : '',55],
+      [canViewProduct(p) ? (p.alts || []).join(' ') : '',45],[canViewProduct(p) ? p.hl : '',45],[canViewProduct(p) ? truthSearchText(p) : '',40]
+    ].filter(([value])=>value).map(([value,weight]) => {
+      const normal = normaliseSearch(value);
+      return {value:normal,words:new Set(normal.split(' ').filter(Boolean)),weight};
+    });
+    SEARCH_INDEX.set(p.id,{name:normaliseSearch(p.name),brand:normaliseSearch(p.brand),category:normaliseSearch(p.catName),fields});
   });
-  return [p.id,{name:normaliseSearch(p.name),brand:normaliseSearch(p.brand),category:normaliseSearch(p.catName),fields}];
-}));
+}
+
+const SEARCH_INDEX = new Map();
+buildSearchIndex();
 
 function variantScore(field, variant) {
   if (field.value === variant) return field.weight + 35;
@@ -1551,14 +1660,21 @@ function scoreProduct(p, query) {
     score += best;
   }
 
+  const verdictWords = new Set(['good','healthy','recommended','best','bad','unhealthy','avoid','worst','buy']);
   const goodIntent = tokens.some(t=>['good','healthy','recommended','best'].includes(t));
   const avoidIntent = tokens.some(t=>['bad','unhealthy','avoid','worst'].includes(t));
   const explicitGoodIntent = tokens.some(t=>['good','healthy','recommended'].includes(t));
   const explicitAvoidIntent = tokens.some(t=>['bad','unhealthy','avoid','worst'].includes(t));
-  if (explicitGoodIntent && !explicitAvoidIntent && p.v !== 'buy') return null;
-  if (explicitAvoidIntent && !explicitGoodIntent && p.v !== 'avoid') return null;
-  if (goodIntent && p.v === 'buy') score += 180;
-  if (avoidIntent && p.v === 'avoid') score += 180;
+  const nameHaystack = `${doc.name} ${doc.brand} ${doc.category}`;
+  const verdictOnlyQuery = tokens.length > 0 && tokens.every(t => verdictWords.has(t));
+  const verdictWordIsJustNameText = tokens.some(t => verdictWords.has(t) && nameHaystack.includes(t));
+  if (!canViewProduct(p) && (goodIntent || avoidIntent) && verdictOnlyQuery && !verdictWordIsJustNameText) return null;
+  if (canViewProduct(p)) {
+    if (explicitGoodIntent && !explicitAvoidIntent && p.v !== 'buy') return null;
+    if (explicitAvoidIntent && !explicitGoodIntent && p.v !== 'avoid') return null;
+    if (goodIntent && p.v === 'buy') score += 180;
+    if (avoidIntent && p.v === 'avoid') score += 180;
+  }
   return score;
 }
 
@@ -1575,8 +1691,11 @@ function rankedSearch(query) {
 
 function passesActiveFilters(p) {
   if (activeCat !== 'all' && p.catId !== activeCat) return false;
-  if (activeVerdict !== 'all' && p.v !== activeVerdict) return false;
-  if (factOnly && !p.didYouKnow) return false;
+  if (activeVerdict !== 'all') {
+    if (!canViewProduct(p)) return false;
+    if (p.v !== activeVerdict) return false;
+  }
+  if (factOnly && (!canViewProduct(p) || !p.didYouKnow)) return false;
   return true;
 }
 
@@ -1622,13 +1741,16 @@ function updateSearchSuggestions() {
   suggestionIndex = -1;
   box.innerHTML = suggestionIds.map((id,index)=>{
     const p = ALL.find(item=>item.id===id);
-    const verdict = p.v === 'buy' ? '<span style="color:#4ade80">✓ Good</span>' : '<span style="color:#f87171">✗ Avoid</span>';
+    const locked = !canViewProduct(p);
+    const verdict = locked
+      ? '<span style="color:#fbbf24">🔒 Locked</span>'
+      : (p.v === 'buy' ? '<span style="color:#4ade80">✓ Good</span>' : '<span style="color:#f87171">✗ Avoid</span>');
     return `<button type="button" class="search-suggestion" role="option" aria-selected="false" data-index="${index}" data-id="${escapeHtml(p.id)}">
       <span style="font-size:1.15rem;flex-shrink:0">${p.catEmoji}</span>
-      <span style="min-width:0;flex:1"><span style="display:block;font-size:.8rem;font-weight:700;color:#f1f5f9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${highlightSearchText(p.name)}</span><span style="display:block;font-size:.68rem;color:#64748b;margin-top:.1rem">${highlightSearchText(p.brand)} · ${escapeHtml(p.catName)}</span></span>
-      <span style="font-size:.68rem;font-weight:700;flex-shrink:0">${verdict}</span>
+      <span style="min-width:0;flex:1"><span style="display:block;font-size:1rem;font-weight:700;color:#f1f5f9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${highlightSearchText(p.name)}</span><span style="display:block;font-size:.95rem;color:#cbd5e1;margin-top:.1rem">${highlightSearchText(p.brand)} · ${escapeHtml(p.catName)}</span></span>
+      <span style="font-size:.95rem;font-weight:700;flex-shrink:0">${verdict}</span>
     </button>`;
-  }).join('') + `<div style="padding:.55rem .85rem;background:#0f1117;color:#475569;font-size:.66rem;display:flex;justify-content:space-between;gap:.5rem"><span>${matches.length} matching product${matches.length!==1?'s':''}</span><span>↑↓ choose · Enter open · Esc clear</span></div>`;
+  }).join('') + `<div style="padding:.55rem .85rem;background:#0f1117;color:#cbd5e1;font-size:.95rem;display:flex;justify-content:space-between;gap:.5rem"><span>${matches.length} matching product${matches.length!==1?'s':''}</span><span>↑↓ choose · Enter open · Esc clear</span></div>`;
   box.style.display = 'block';
   input.setAttribute('aria-expanded','true');
 }
@@ -1674,14 +1796,17 @@ function render() {
     });
   }
 
-  const buy = list.filter(p=>p.v==='buy').length;
-  const avoid = list.filter(p=>p.v==='avoid').length;
+  const visibleList = list.filter(canViewProduct);
+  const lockedInList = list.length - visibleList.length;
+  const buy = visibleList.filter(p=>p.v==='buy').length;
+  const avoid = visibleList.filter(p=>p.v==='avoid').length;
+  const lockedBit = lockedInList ? ` · ${lockedInList} locked` : '';
   if (searchQ.trim()) {
-    info.textContent = `Best matches for “${searchQ.trim()}” · ${list.length} result${list.length!==1?'s':''} · ${buy} good pick${buy!==1?'s':''} · ${avoid} to avoid`;
+    info.textContent = `Best matches for “${searchQ.trim()}” · ${list.length} result${list.length!==1?'s':''} · ${buy} good pick${buy!==1?'s':''} · ${avoid} to avoid${lockedBit}`;
   } else if (activeCat !== 'all' || activeVerdict !== 'all' || factOnly) {
-    info.textContent = `${list.length} product${list.length!==1?'s':''} found · ${buy} good pick${buy!==1?'s':''} · ${avoid} to avoid`;
+    info.textContent = `${list.length} product${list.length!==1?'s':''} found · ${buy} good pick${buy!==1?'s':''} · ${avoid} to avoid${lockedBit}`;
   } else {
-    info.textContent = `${list.length} products analysed · ${buy} good picks · ${avoid} to avoid`;
+    info.textContent = `${list.length} products analysed · ${buy} good picks · ${avoid} to avoid${lockedBit}`;
   }
   updateSearchSuggestions();
 }
@@ -1689,75 +1814,132 @@ function render() {
 function card(p) {
   const locked = !canViewProduct(p);
   const isBuy = p.v === 'buy';
-  const reason = (!locked && p.reason) ? (p.reason.length > 100 ? p.reason.slice(0,100)+'…' : p.reason) : '';
+  const reason = (!locked && p.reason) ? (p.reason.length > 120 ? p.reason.slice(0,120)+'…' : p.reason) : '';
   const bdr = locked ? '#3b2f0a' : (isBuy ? '#052e16' : '#2d0a0a');
   const bdrHover = locked ? '#854d0e' : (isBuy ? '#14532d' : '#7f1d1d');
   const badge = locked
-    ? `<span style="font-size:.7rem;font-weight:700;padding:.25rem .6rem;border-radius:9999px;background:#422006;color:#fbbf24;border:1px solid #92400e">🔒 Unlock all</span>`
+    ? `<span style="font-size:.95rem;font-weight:700;padding:.3rem .65rem;border-radius:9999px;background:#422006;color:#fbbf24;border:1px solid #92400e">🔒 Locked</span>`
     : (isBuy
-      ? `<span style="font-size:.7rem;font-weight:700;padding:.25rem .6rem;border-radius:9999px;background:#052e16;color:#4ade80;border:1px solid #14532d">✓ Good pick</span>`
-      : `<span style="font-size:.7rem;font-weight:700;padding:.25rem .6rem;border-radius:9999px;background:#2d0a0a;color:#f87171;border:1px solid #7f1d1d">✗ Avoid</span>`);
-  const ratingHtml = (!locked && p.rating) ? `<span style="font-size:.75rem;color:#fbbf24">★ ${p.rating}</span>` : '';
+      ? `<span style="font-size:.95rem;font-weight:700;padding:.3rem .65rem;border-radius:9999px;background:#052e16;color:#4ade80;border:1px solid #14532d">✓ Good pick</span>`
+      : `<span style="font-size:.95rem;font-weight:700;padding:.3rem .65rem;border-radius:9999px;background:#2d0a0a;color:#f87171;border:1px solid #7f1d1d">✗ Avoid</span>`);
+  const ratingHtml = (!locked && p.rating) ? `<span style="font-size:1rem;color:#fbbf24">★ ${p.rating}</span>` : '';
   const dykTheme = (!locked && p.didYouKnow) ? didYouKnowTheme(p.didYouKnow) : null;
   const dykChip = dykTheme ? `<div class="dyk-chip" style="color:${dykTheme.accent};border:1px solid ${dykTheme.border};background:${dykTheme.bg}">${dykTheme.icon} Did you know?</div>` : '';
   const bottomHtml = locked ? '' : (isBuy && p.hl
-    ? `<div style="margin-top:.5rem;padding-top:.5rem;border-top:1px solid #1e2230;font-size:.72rem;color:#4ade80;font-style:italic">🏆 ${highlightSearchText(p.hl)}</div>`
+    ? `<div style="margin-top:.5rem;padding-top:.5rem;border-top:1px solid #1e2230;font-size:1rem;color:#4ade80;font-style:italic">🏆 ${highlightSearchText(p.hl)}</div>`
     : (!isBuy && p.alts && p.alts.length
-      ? `<div style="margin-top:.5rem;padding-top:.5rem;border-top:1px solid #1e2230"><p style="font-size:.7rem;color:#475569;margin-bottom:.2rem">Try instead:</p><p style="font-size:.72rem;color:#4ade80;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${highlightSearchText(p.alts[0])}</p></div>`
+      ? `<div style="margin-top:.5rem;padding-top:.5rem;border-top:1px solid #1e2230"><p style="font-size:.95rem;color:#cbd5e1;margin-bottom:.2rem">Try instead:</p><p style="font-size:1rem;color:#4ade80;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${highlightSearchText(p.alts[0])}</p></div>`
       : ''));
   const teaser = locked
-    ? `<p style="font-size:.78rem;color:#94a3b8;line-height:1.5">Full buy/avoid guide and pack-check tips unlock with Food Truth Full Unlock.</p>`
-    : (reason ? `<p style="font-size:.78rem;color:#94a3b8;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${highlightSearchText(reason)}</p>` : '');
+    ? `<p style="font-size:1rem;color:#cbd5e1;line-height:1.5">Full buy/avoid guide and pack-check tips unlock with Food Truth Full Unlock.</p>`
+    : (reason ? `<p style="font-size:1rem;color:#cbd5e1;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${highlightSearchText(reason)}</p>` : '');
   const footer = locked
-    ? `<p style="font-size:.7rem;color:#fbbf24;margin-top:auto;padding-top:.4rem">Unlock all · one-off payment →</p>`
-    : `<p style="font-size:.7rem;color:#334155;margin-top:auto;padding-top:.4rem">Click for full details →</p>`;
+    ? `<p style="font-size:1rem;color:#fbbf24;margin-top:auto;padding-top:.4rem">Unlock all · one-off payment →</p>`
+    : `<p style="font-size:1rem;color:#cbd5e1;margin-top:auto;padding-top:.4rem">Open for full details →</p>`;
 
-  return `<div class="pcard fade-up card-lift" data-id="${escapeHtml(p.id)}" style="background:#141720;border:1px solid ${bdr};border-radius:.85rem;padding:1rem;display:flex;flex-direction:column;gap:.5rem;cursor:pointer" onmouseover="this.style.borderColor='${bdrHover}'" onmouseout="this.style.borderColor='${bdr}'">
+  return `<button type="button" class="pcard fade-up card-lift" data-id="${escapeHtml(p.id)}" aria-label="${escapeHtml(p.name)}${locked ? ', locked' : ''}" style="background:#141720;border:1px solid ${bdr};border-radius:.85rem;padding:1rem;display:flex;flex-direction:column;gap:.5rem;cursor:pointer" onmouseover="this.style.borderColor='${bdrHover}'" onmouseout="this.style.borderColor='${bdr}'">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem">
       ${badge}
-      <span style="font-size:.72rem;color:#475569;white-space:nowrap">${p.catEmoji} ${highlightSearchText(p.catName)}</span>
+      <span style="font-size:.95rem;color:#cbd5e1;white-space:nowrap">${p.catEmoji} ${highlightSearchText(p.catName)}</span>
     </div>
     <div>
-      <p style="font-size:.875rem;font-weight:700;color:#f1f5f9;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${highlightSearchText(p.name)}</p>
-      <p style="font-size:.75rem;color:#64748b;margin-top:.15rem">${highlightSearchText(p.brand)}</p>
-      <p style="font-size:.72rem;color:#475569;margin-top:.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">📍 ${highlightSearchText(p.store)}</p>
+      <p style="font-size:1.05rem;font-weight:700;color:#f1f5f9;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${highlightSearchText(p.name)}</p>
+      <p style="font-size:1rem;color:#cbd5e1;margin-top:.15rem">${highlightSearchText(p.brand)}</p>
+      <p style="font-size:1rem;color:#cbd5e1;margin-top:.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">📍 ${highlightSearchText(p.store)}</p>
     </div>
     ${ratingHtml}
     ${teaser}
     ${dykChip}
     ${bottomHtml}
     ${footer}
-  </div>`;
+  </button>`;
+}
+
+function evidenceHtml(p) {
+  const sources = Array.isArray(p.sources) ? p.sources : [];
+  if (sources.length) {
+    const items = sources.map(s => {
+      const label = escapeHtml(s.label || 'Source');
+      const note = s.note ? `<span style="display:block;color:#cbd5e1;font-size:.95rem;margin-top:.15rem">${escapeHtml(s.note)}</span>` : '';
+      const link = s.url ? `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer" style="color:#86efac">${label}</a>` : `<span style="color:#e2e8f0">${label}</span>`;
+      return `<li style="margin:.4rem 0">${link}${note}</li>`;
+    }).join('');
+    const checked = p.checkedDate ? `<p style="font-size:.95rem;color:#cbd5e1;margin:.35rem 0 .5rem">Checked ${escapeHtml(p.checkedDate)}</p>` : '';
+    return `<div style="margin-top:1rem;padding:1rem;background:#111827;border:1px solid #2a2d3e;border-radius:.75rem">
+      <p style="font-size:.95rem;font-weight:700;color:#e2e8f0;margin-bottom:.25rem">Sources</p>
+      ${checked}
+      <ul style="margin:0;padding-left:1.2rem">${items}</ul>
+    </div>`;
+  }
+  return `<p style="margin-top:1rem;font-size:.95rem;color:#cbd5e1">Source: video transcript — independent label &amp; study verification in progress</p>`;
 }
 
 // ─── MODAL ───────────────────────────────────────────────────────────────────
 
+let lastFocusEl = null;
+
+function focusableIn(root) {
+  return [...root.querySelectorAll('a[href],button:not([disabled]),textarea,input,select,[tabindex]:not([tabindex="-1"])')]
+    .filter(el => el.offsetParent !== null || el === document.activeElement);
+}
+
+function trapFocus(e, root) {
+  if (e.key !== 'Tab') return;
+  const items = focusableIn(root);
+  if (!items.length) return;
+  const first = items[0];
+  const last = items[items.length - 1];
+  if (e.shiftKey && document.activeElement === first) {
+    e.preventDefault();
+    last.focus();
+  } else if (!e.shiftKey && document.activeElement === last) {
+    e.preventDefault();
+    first.focus();
+  }
+}
+
+function openDialog(modal, focusEl) {
+  lastFocusEl = document.activeElement;
+  modal.style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+  (focusEl || modal.querySelector('button, [href], input, [tabindex]'))?.focus();
+}
+
+function closeDialog(modal) {
+  if (!modal || modal.style.display !== 'flex') return;
+  modal.style.display = 'none';
+  if (![...document.querySelectorAll('[role="dialog"]')].some(d => d.style.display === 'flex')) {
+    document.body.style.overflow = '';
+    lastFocusEl?.focus?.();
+    lastFocusEl = null;
+  }
+}
+
 function openPaywallModal(p) {
   document.getElementById('prodModalInner').innerHTML = `
-    <button id="closeProd" style="position:absolute;top:1rem;right:1rem;background:none;border:none;color:#475569;cursor:pointer;z-index:1;padding:.25rem">
+    <button id="closeProd" type="button" aria-label="Close" style="position:absolute;top:1rem;right:1rem;background:none;border:none;color:#cbd5e1;cursor:pointer;z-index:1;padding:.25rem">
       <svg style="width:1.2rem;height:1.2rem" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
     </button>
     <div style="background:linear-gradient(135deg,#422006,#141720);padding:1.5rem;border-radius:.85rem .85rem 0 0">
       <div style="display:flex;gap:.75rem;align-items:flex-start">
         <span style="font-size:2.25rem;line-height:1;flex-shrink:0">${p.catEmoji}</span>
         <div style="flex:1;min-width:0">
-          <span style="font-size:.75rem;font-weight:700;padding:.25rem .65rem;border-radius:9999px;background:#422006;color:#fbbf24;border:1px solid #92400e">🔒 Unlock all</span>
-          <h2 style="font-size:1.1rem;font-weight:800;color:#fff;line-height:1.3;margin-top:.5rem">${p.name}</h2>
-          <p style="font-size:.85rem;color:#94a3b8;margin-top:.2rem">${p.brand} · ${p.catName}</p>
+          <span style="font-size:.95rem;font-weight:700;padding:.3rem .65rem;border-radius:9999px;background:#422006;color:#fbbf24;border:1px solid #92400e">🔒 Locked</span>
+          <h2 id="prodModalTitle" style="font-size:1.25rem;font-weight:800;color:#fff;line-height:1.3;margin-top:.5rem">${escapeHtml(p.name)}</h2>
+          <p style="font-size:1.05rem;color:#cbd5e1;margin-top:.2rem">${escapeHtml(p.brand)} · ${escapeHtml(p.catName)}</p>
         </div>
       </div>
     </div>
     <div style="padding:1.25rem 1.5rem 1.5rem">
-      <p style="font-size:.9rem;color:#e2e8f0;line-height:1.55;margin-bottom:1rem">Unlock every Food Truth product guide for UK supermarket shopping. Eggs, butter, milk, bread and cheddar stay free.</p>
-      <p style="font-size:.8rem;color:#94a3b8;line-height:1.5;margin-bottom:1.25rem">One-off payment of £3.99 on the device you pay from — clear buy or avoid verdicts, better alternatives, and what to check on the pack.</p>
-      <button id="payUnlockBtn" style="width:100%;background:#16a34a;color:#fff;border:none;border-radius:.75rem;padding:.9rem 1rem;font-size:.95rem;font-weight:700;cursor:pointer;line-height:1.35">Unlock all<br><span style="font-size:.8rem;font-weight:600;opacity:.95">One-off payment £3.99 →</span></button>
-      <p style="font-size:.7rem;color:#475569;margin-top:.75rem;text-align:center">Free staples: eggs, butter, milk, bread, cheddar</p>
+      <p style="font-size:1.05rem;color:#e2e8f0;line-height:1.55;margin-bottom:1rem">Unlock every Food Truth product guide for UK supermarket shopping. Eggs, butter, milk, bread and cheddar stay free.</p>
+      <p style="font-size:1rem;color:#cbd5e1;line-height:1.5;margin-bottom:1.25rem">One-off payment of £3.99 on the device you pay from — clear buy or avoid verdicts, better alternatives, and what to check on the pack.</p>
+      <button id="payUnlockBtn" type="button" style="width:100%;background:#16a34a;color:#fff;border:none;border-radius:.75rem;padding:.9rem 1rem;font-size:1.05rem;font-weight:700;cursor:pointer;line-height:1.35">Unlock all<br><span style="font-size:1rem;font-weight:600;opacity:.95">One-off payment £3.99 →</span></button>
+      <p style="font-size:1rem;color:#cbd5e1;margin-top:.75rem;text-align:center">Free staples: eggs, butter, milk, bread, cheddar</p>
     </div>`;
   const modal = document.getElementById('prodModal');
-  modal.style.display = 'flex';
-  document.body.style.overflow = 'hidden';
   document.getElementById('closeProd').addEventListener('click', closeModal);
   document.getElementById('payUnlockBtn').addEventListener('click', goToCheckout);
+  openDialog(modal, document.getElementById('closeProd'));
 }
 
 function openModal(id) {
@@ -1774,19 +1956,19 @@ function openModal(id) {
 
   const altsHtml = !isBuy && p.alts && p.alts.length ? `
     <div style="margin-top:.75rem;padding:1rem;background:#052e16;border:1px solid #14532d;border-radius:.75rem">
-      <p style="font-size:.7rem;font-weight:700;color:#4ade80;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.5rem">Better alternatives</p>
-      ${p.alts.map(a=>`<p style="font-size:.85rem;color:#86efac;padding:.2rem 0;display:flex;gap:.5rem"><span style="color:#4ade80">→</span>${a}</p>`).join('')}
+      <p style="font-size:.95rem;font-weight:700;color:#4ade80;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.5rem">Better alternatives</p>
+      ${p.alts.map(a=>`<p style="font-size:1.05rem;color:#86efac;padding:.2rem 0;display:flex;gap:.5rem"><span style="color:#4ade80">→</span>${escapeHtml(a)}</p>`).join('')}
     </div>` : '';
 
   const hlHtml = isBuy && p.hl ? `
     <div style="margin-top:.75rem;padding:.75rem 1rem;background:#052e16;border:1px solid #14532d;border-radius:.75rem">
-      <p style="font-size:.875rem;font-weight:600;color:#4ade80">🏆 ${p.hl}</p>
+      <p style="font-size:1.05rem;font-weight:600;color:#4ade80">🏆 ${escapeHtml(p.hl)}</p>
     </div>` : '';
 
   const warnHtml = p.warn ? `
     <div style="margin-top:.75rem;padding:.75rem 1rem;background:#422006;border:1px solid #92400e;border-radius:.75rem;display:flex;gap:.5rem">
       <span>⚠️</span>
-      <p style="font-size:.85rem;color:#fcd34d">${p.warn}</p>
+      <p style="font-size:1.05rem;color:#fcd34d">${escapeHtml(p.warn)}</p>
     </div>` : '';
 
   const dykTheme = p.didYouKnow ? didYouKnowTheme(p.didYouKnow) : null;
@@ -1796,44 +1978,44 @@ function openModal(id) {
         <span style="width:2.1rem;height:2.1rem;border-radius:.65rem;display:grid;place-items:center;flex-shrink:0;background:rgba(15,23,42,.55);border:1px solid ${dykTheme.border};font-size:1rem">${dykTheme.icon}</span>
         <div>
           <div style="display:flex;align-items:center;flex-wrap:wrap;gap:.45rem;margin-bottom:.35rem">
-            <p style="font-size:.78rem;font-weight:800;color:#f8fafc;text-transform:uppercase;letter-spacing:.06em">Did you know?</p>
-            <span style="font-size:.62rem;font-weight:750;color:${dykTheme.accent};border:1px solid ${dykTheme.border};background:rgba(15,23,42,.5);padding:.15rem .4rem;border-radius:9999px">${dykTheme.label}</span>
+            <p style="font-size:1rem;font-weight:800;color:#f8fafc;text-transform:uppercase;letter-spacing:.06em">Did you know?</p>
+            <span style="font-size:.95rem;font-weight:750;color:${dykTheme.accent};border:1px solid ${dykTheme.border};background:rgba(15,23,42,.5);padding:.15rem .4rem;border-radius:9999px">${dykTheme.label}</span>
           </div>
-          <p style="font-size:.86rem;color:#e2e8f0;line-height:1.6">${p.didYouKnow.text}</p>
-          <p style="font-size:.68rem;color:#94a3b8;margin-top:.5rem">Recipes, standards and packaging can change—confirm the current pack before buying.</p>
+          <p style="font-size:1.05rem;color:#e2e8f0;line-height:1.6">${escapeHtml(p.didYouKnow.text)}</p>
+          <p style="font-size:1rem;color:#cbd5e1;margin-top:.5rem">Recipes, standards and packaging can change—confirm the current pack before buying.</p>
         </div>
       </div>
     </aside>` : '';
 
-  const priceHtml = p.price ? `<span style="font-size:.75rem;background:#1e2230;border:1px solid #2a2d3e;color:#94a3b8;padding:.25rem .6rem;border-radius:.5rem">${p.price}</span>` : '';
+  const priceHtml = p.price ? `<span style="font-size:1rem;background:#1e2230;border:1px solid #2a2d3e;color:#cbd5e1;padding:.25rem .6rem;border-radius:.5rem">${escapeHtml(p.price)}</span>` : '';
 
   const insHtml = truth ? `
     <div style="margin-top:1.5rem;padding-top:1.25rem;border-top:1px solid #1e2230">
-      <h3 style="font-size:.9rem;font-weight:700;color:#cbd5e1;margin-bottom:.75rem;display:flex;align-items:center;gap:.5rem">
-        <span>${p.catEmoji}</span>${truth.headline}
+      <h3 style="font-size:1.1rem;font-weight:700;color:#e2e8f0;margin-bottom:.75rem;display:flex;align-items:center;gap:.5rem">
+        <span>${p.catEmoji}</span>${escapeHtml(truth.headline)}
       </h3>
       ${truth.basis ? `<div style="margin-bottom:.85rem;padding:.7rem .8rem;background:#111827;border:1px solid #2a2d3e;border-radius:.65rem">
-        <p style="font-size:.67rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.2rem">What this verdict is based on</p>
-        <p style="font-size:.8rem;color:#cbd5e1;line-height:1.45">${truth.basis}</p>
+        <p style="font-size:.95rem;font-weight:700;color:#cbd5e1;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.2rem">What this verdict is based on</p>
+        <p style="font-size:1.05rem;color:#e2e8f0;line-height:1.45">${escapeHtml(truth.basis)}</p>
       </div>` : ''}
       <div style="display:flex;flex-direction:column;gap:.5rem">
-        ${truth.facts.map(f=>`<div style="display:flex;gap:.5rem;font-size:.8rem;color:#64748b"><span style="color:#334155;flex-shrink:0;margin-top:2px">•</span><span>${f}</span></div>`).join('')}
+        ${truth.facts.map(f=>`<div style="display:flex;gap:.5rem;font-size:1.05rem;color:#cbd5e1"><span style="color:#94a3b8;flex-shrink:0;margin-top:2px">•</span><span>${escapeHtml(f)}</span></div>`).join('')}
       </div>
       ${truth.labels ? `
         <div style="margin-top:1rem;display:flex;flex-direction:column;gap:.5rem">
-          <p style="font-size:.72rem;font-weight:700;color:#334155;text-transform:uppercase;letter-spacing:.06em">${truth.labelsHeading || 'What the labels really mean'}</p>
+          <p style="font-size:.95rem;font-weight:700;color:#cbd5e1;text-transform:uppercase;letter-spacing:.06em">${escapeHtml(truth.labelsHeading || 'What the labels really mean')}</p>
           ${truth.labels.map(l=>{
             const dot = l.c==='green'?'#4ade80':l.c==='red'?'#f87171':l.c==='orange'?'#fb923c':'#fbbf24';
-            return `<div style="display:flex;align-items:flex-start;gap:.5rem;font-size:.8rem">
-              <span style="width:.55rem;height:.55rem;border-radius:9999px;background:${dot};flex-shrink:0;margin-top:.25rem"></span>
-              <span><span style="color:#e2e8f0;font-weight:600">${l.n}:</span> <span style="color:#64748b">${l.d}</span></span>
+            return `<div style="display:flex;align-items:flex-start;gap:.5rem;font-size:1.05rem">
+              <span style="width:.55rem;height:.55rem;border-radius:9999px;background:${dot};flex-shrink:0;margin-top:.35rem"></span>
+              <span><span style="color:#e2e8f0;font-weight:600">${escapeHtml(l.n)}:</span> <span style="color:#cbd5e1">${escapeHtml(l.d)}</span></span>
             </div>`;
           }).join('')}
         </div>` : ''}
     </div>` : '';
 
   document.getElementById('prodModalInner').innerHTML = `
-    <button id="closeProd" style="position:absolute;top:1rem;right:1rem;background:none;border:none;color:#475569;cursor:pointer;z-index:1;padding:.25rem">
+    <button id="closeProd" type="button" aria-label="Close" style="position:absolute;top:1rem;right:1rem;background:none;border:none;color:#cbd5e1;cursor:pointer;z-index:1;padding:.25rem">
       <svg style="width:1.2rem;height:1.2rem" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
     </button>
     <div style="background:${hdr};padding:1.5rem;border-radius:.85rem .85rem 0 0">
@@ -1842,39 +2024,75 @@ function openModal(id) {
         <div style="flex:1;min-width:0">
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin-bottom:.5rem">
             ${isBuy
-              ? `<span style="font-size:.75rem;font-weight:700;padding:.25rem .65rem;border-radius:9999px;background:#052e16;color:#4ade80;border:1px solid #16a34a">✓ Good Pick</span>`
-              : `<span style="font-size:.75rem;font-weight:700;padding:.25rem .65rem;border-radius:9999px;background:#2d0a0a;color:#f87171;border:1px solid #dc2626">✗ Avoid</span>`}
-            <span style="font-size:.75rem;color:#475569">${p.catName}</span>
+              ? `<span style="font-size:.95rem;font-weight:700;padding:.3rem .65rem;border-radius:9999px;background:#052e16;color:#4ade80;border:1px solid #16a34a">✓ Good Pick</span>`
+              : `<span style="font-size:.95rem;font-weight:700;padding:.3rem .65rem;border-radius:9999px;background:#2d0a0a;color:#f87171;border:1px solid #dc2626">✗ Avoid</span>`}
+            <span style="font-size:1rem;color:#cbd5e1">${escapeHtml(p.catName)}</span>
             ${priceHtml}
           </div>
-          <h2 style="font-size:1.1rem;font-weight:800;color:#fff;line-height:1.3">${p.name}</h2>
-          <p style="font-size:.85rem;color:#94a3b8;margin-top:.2rem">${p.brand}</p>
-          <p style="font-size:.78rem;color:#475569;margin-top:.1rem">Available at: ${p.store}</p>
+          <h2 id="prodModalTitle" style="font-size:1.25rem;font-weight:800;color:#fff;line-height:1.3">${escapeHtml(p.name)}</h2>
+          <p style="font-size:1.05rem;color:#cbd5e1;margin-top:.2rem">${escapeHtml(p.brand)}</p>
+          <p style="font-size:1rem;color:#cbd5e1;margin-top:.1rem">Available at: ${escapeHtml(p.store)}</p>
         </div>
       </div>
     </div>
     <div style="padding:1.25rem 1.5rem 1.5rem">
-      ${p.rating ? `<div style="margin-bottom:.75rem;display:flex;align-items:center;gap:.4rem"><span style="color:#fbbf24">★</span><span style="font-size:.875rem;color:#e2e8f0">Rated ${p.rating}</span></div>` : ''}
+      ${p.rating ? `<div style="margin-bottom:.75rem;display:flex;align-items:center;gap:.4rem"><span style="color:#fbbf24">★</span><span style="font-size:1.05rem;color:#e2e8f0">Rated ${escapeHtml(p.rating)}</span></div>` : ''}
       <div style="background:#1e2230;border:1px solid #2a2d3e;border-radius:.75rem;padding:1rem">
-        <p style="font-size:.7rem;font-weight:700;${isBuy?'color:#4ade80':'color:#f87171'};text-transform:uppercase;letter-spacing:.05em;margin-bottom:.4rem">${isBuy?'Why it\'s worth buying':'Why to avoid'}</p>
-        <p style="font-size:.875rem;color:#cbd5e1;line-height:1.6">${p.reason||'No details available.'}</p>
+        <p style="font-size:.95rem;font-weight:700;${isBuy?'color:#4ade80':'color:#f87171'};text-transform:uppercase;letter-spacing:.05em;margin-bottom:.4rem">${isBuy?'Why it\'s worth buying':'Why to avoid'}</p>
+        <p style="font-size:1.05rem;color:#e2e8f0;line-height:1.6">${escapeHtml(p.reason||'No details available.')}</p>
       </div>
       ${warnHtml}
       ${dykHtml}
       ${altsHtml}
       ${hlHtml}
+      ${evidenceHtml(p)}
       ${insHtml}
     </div>`;
 
   const modal = document.getElementById('prodModal');
-  modal.style.display = 'flex';
-  document.body.style.overflow = 'hidden';
   document.getElementById('closeProd').addEventListener('click', closeModal);
+  openDialog(modal, document.getElementById('closeProd'));
 }
 
 function closeModal() {
-  document.getElementById('prodModal').style.display = 'none';
-  document.body.style.overflow = '';
+  closeDialog(document.getElementById('prodModal'));
+}
+
+const LEGAL_COPY = {
+  disclaimer: {
+    title: 'Disclaimer',
+    html: `<p>Food Truth is an informational guide only. It is based on independent research, published studies and product labels. It is not medical advice, dietary advice, or a substitute for checking the current pack or speaking to a qualified professional.</p>
+      <p style="margin-top:.8rem">Labels, recipes and retailer policies change. A verdict is a shopping note, not a safety ruling.</p>`
+  },
+  privacy: {
+    title: 'Privacy',
+    html: `<p>Food Truth stores an unlock flag in this browser’s <code>localStorage</code> after a successful checkout return. That flag stays on this device.</p>
+      <p style="margin-top:.8rem">Payments are handled by Stripe. Food Truth does not take card details on this site.</p>
+      <p style="margin-top:.8rem">This site does not use advertising trackers.</p>`
+  },
+  terms: {
+    title: 'Terms &amp; Refunds',
+    html: `<p>Food Truth Full Unlock is a one-off £3.99 payment. It unlocks the remaining product guides on the device you pay from. Free staples stay available without payment: dairy milk, bread, cheddar, eggs and butter.</p>
+      <p style="margin-top:.8rem">The unlock is stored locally in this browser. Clearing site data can remove it.</p>
+      <p style="margin-top:.8rem">For support or a refund request, contact Netwrx Solutions Limited:</p>
+      <p style="margin-top:.5rem">Email: <a href="mailto:scott@netwrxsolutions.com" style="color:#86efac">scott@netwrxsolutions.com</a><br>Phone / WhatsApp: 07913 300361<br>Shop: <a href="https://shop.netwrxsolutions.com/" target="_blank" rel="noopener noreferrer" style="color:#86efac">shop.netwrxsolutions.com</a></p>`
+  }
+};
+
+function openLegal(kind) {
+  const copy = LEGAL_COPY[kind];
+  if (!copy) return;
+  document.getElementById('legalTitle').innerHTML = copy.title;
+  document.getElementById('legalBody').innerHTML = copy.html;
+  openDialog(document.getElementById('legalModal'), document.getElementById('closeLegal'));
+}
+
+function closeLegal() {
+  closeDialog(document.getElementById('legalModal'));
+}
+
+function closeHowTo() {
+  closeDialog(document.getElementById('howToModal'));
 }
 
 // ─── EVENTS ──────────────────────────────────────────────────────────────────
@@ -1950,14 +2168,25 @@ function wireEvents() {
     document.querySelectorAll('.cpill').forEach(b => {
       const free = FREE_CAT_IDS.has(b.dataset.c);
       if (b.dataset.c === activeCat) {
-        b.style.cssText = 'display:flex;align-items:center;gap:.4rem;padding:.35rem .85rem;border-radius:9999px;font-size:.8rem;font-weight:600;cursor:pointer;border:1px solid #16a34a;background:#15803d;color:#fff;transition:all .15s';
+        b.style.cssText = 'display:flex;align-items:center;gap:.4rem;padding:.45rem .95rem;border-radius:9999px;font-size:1rem;font-weight:600;cursor:pointer;border:1px solid #16a34a;background:#15803d;color:#fff;transition:all .15s';
       } else if (free) {
-        b.style.cssText = 'display:flex;align-items:center;gap:.4rem;padding:.35rem .85rem;border-radius:9999px;font-size:.8rem;font-weight:600;cursor:pointer;border:1px solid #14532d;background:#052e16;color:#86efac;transition:all .15s';
+        b.style.cssText = 'display:flex;align-items:center;gap:.4rem;padding:.45rem .95rem;border-radius:9999px;font-size:1rem;font-weight:600;cursor:pointer;border:1px solid #14532d;background:#052e16;color:#86efac;transition:all .15s';
       } else {
-        b.style.cssText = 'display:flex;align-items:center;gap:.4rem;padding:.35rem .85rem;border-radius:9999px;font-size:.8rem;font-weight:600;cursor:pointer;border:1px solid #2a2d3e;background:#141720;color:#94a3b8;transition:all .15s';
+        b.style.cssText = 'display:flex;align-items:center;gap:.4rem;padding:.45rem .95rem;border-radius:9999px;font-size:1rem;font-weight:600;cursor:pointer;border:1px solid #2a2d3e;background:#141720;color:#cbd5e1;transition:all .15s';
       }
     });
+    updateActiveCatLabel();
+    if (window.matchMedia('(max-width:639px)').matches) setCatDrawer(false);
     render();
+  });
+
+  document.getElementById('catToggle').addEventListener('click', () => {
+    const open = document.getElementById('catToggle').getAttribute('aria-expanded') !== 'true';
+    setCatDrawer(open);
+  });
+  document.getElementById('browseAllCats').addEventListener('click', () => {
+    document.querySelector('.cpill[data-c="all"]')?.click();
+    setCatDrawer(true);
   });
 
   // Verdict pills
@@ -1967,9 +2196,9 @@ function wireEvents() {
       document.querySelectorAll('.vpill').forEach(b => {
         const v = b.dataset.v;
         const active = v === activeVerdict;
-        if (v === 'all') b.style.cssText = `display:flex;align-items:center;gap:.4rem;padding:.35rem .85rem;border-radius:9999px;font-size:.8rem;font-weight:600;cursor:pointer;border:1px solid ${active?'#4a4f6a':'#2a2d3e'};background:${active?'#2a2d3e':'#141720'};color:${active?'#fff':'#94a3b8'};transition:all .15s`;
-        else if (v === 'buy') b.style.cssText = `display:flex;align-items:center;gap:.4rem;padding:.35rem .85rem;border-radius:9999px;font-size:.8rem;font-weight:600;cursor:pointer;border:1px solid ${active?'#16a34a':'#14532d'};background:${active?'#15803d':'#141720'};color:${active?'#fff':'#4ade80'};transition:all .15s`;
-        else b.style.cssText = `display:flex;align-items:center;gap:.4rem;padding:.35rem .85rem;border-radius:9999px;font-size:.8rem;font-weight:600;cursor:pointer;border:1px solid ${active?'#dc2626':'#7f1d1d'};background:${active?'#b91c1c':'#141720'};color:${active?'#fff':'#f87171'};transition:all .15s`;
+        if (v === 'all') b.style.cssText = `display:flex;align-items:center;gap:.4rem;padding:.45rem .95rem;border-radius:9999px;font-size:1rem;font-weight:600;cursor:pointer;border:1px solid ${active?'#4a4f6a':'#2a2d3e'};background:${active?'#2a2d3e':'#141720'};color:${active?'#fff':'#cbd5e1'};transition:all .15s`;
+        else if (v === 'buy') b.style.cssText = `display:flex;align-items:center;gap:.4rem;padding:.45rem .95rem;border-radius:9999px;font-size:1rem;font-weight:600;cursor:pointer;border:1px solid ${active?'#16a34a':'#14532d'};background:${active?'#15803d':'#141720'};color:${active?'#fff':'#4ade80'};transition:all .15s`;
+        else b.style.cssText = `display:flex;align-items:center;gap:.4rem;padding:.45rem .95rem;border-radius:9999px;font-size:1rem;font-weight:600;cursor:pointer;border:1px solid ${active?'#dc2626':'#7f1d1d'};background:${active?'#b91c1c':'#141720'};color:${active?'#fff':'#f87171'};transition:all .15s`;
       });
       render();
     });
@@ -1988,15 +2217,23 @@ function wireEvents() {
 
   // How to use
   document.getElementById('howToBtn').addEventListener('click', () => {
-    document.getElementById('howToModal').style.display = 'flex';
+    openDialog(document.getElementById('howToModal'), document.getElementById('closeHowTo'));
   });
   ['closeHowTo','closeHowTo2'].forEach(id => {
-    document.getElementById(id).addEventListener('click', () => {
-      document.getElementById('howToModal').style.display = 'none';
-    });
+    document.getElementById(id).addEventListener('click', closeHowTo);
   });
   document.getElementById('howToModal').addEventListener('click', e => {
-    if (e.target === e.currentTarget) e.currentTarget.style.display = 'none';
+    if (e.target === e.currentTarget) closeHowTo();
+  });
+
+  document.querySelectorAll('[data-legal]').forEach(btn => {
+    btn.addEventListener('click', () => openLegal(btn.dataset.legal));
+  });
+  ['closeLegal','closeLegal2'].forEach(id => {
+    document.getElementById(id).addEventListener('click', closeLegal);
+  });
+  document.getElementById('legalModal').addEventListener('click', e => {
+    if (e.target === e.currentTarget) closeLegal();
   });
 
   // Product modal backdrop
@@ -2004,10 +2241,21 @@ function wireEvents() {
     if (e.target === e.currentTarget) closeModal();
   });
 
-  // Search shortcut and Escape key
+  document.getElementById('grid').addEventListener('keydown', e => {
+    const cardEl = e.target.closest('.pcard');
+    if (!cardEl) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      openModal(cardEl.dataset.id);
+    }
+  });
+
+  // Search shortcut, Escape, and modal focus trap
   document.addEventListener('keydown', e => {
+    const openModalEl = [...document.querySelectorAll('[role="dialog"]')].find(d => d.style.display === 'flex');
+    if (openModalEl) trapFocus(e, openModalEl);
     const typing = ['INPUT','TEXTAREA'].includes(e.target?.tagName) || e.target?.isContentEditable;
-    if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !typing)) {
+    if (!openModalEl && (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !typing))) {
       e.preventDefault();
       si.focus();
       si.select();
@@ -2016,8 +2264,9 @@ function wireEvents() {
     }
     if (e.key === 'Escape') {
       hideSearchSuggestions();
-      closeModal();
-      document.getElementById('howToModal').style.display = 'none';
+      if (document.getElementById('legalModal').style.display === 'flex') closeLegal();
+      else if (document.getElementById('howToModal').style.display === 'flex') closeHowTo();
+      else if (document.getElementById('prodModal').style.display === 'flex') closeModal();
     }
   });
 }
