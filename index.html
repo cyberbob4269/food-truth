@@ -1890,7 +1890,11 @@ function foodKind(p) {
   return '';
 }
 
-const ALT_GENERIC_WORDS = new Set(['eggs','egg','bacon','chicken','poultry','sausage','sausages','bread','butter','milk','organic','british','range','free','pork','beef','with','from','pack','the','and','dry','cured','back','beans','bean','soup','water','added']);
+const ALT_GENERIC_WORDS = new Set(['eggs','egg','bacon','chicken','poultry','sausage','sausages','bread','butter','milk','organic','british','range','free','pork','beef','with','from','pack','the','and','dry','cured','back','beans','bean','soup','water','added','chocolate','honey']);
+
+function distinctiveAltWords(text) {
+  return normaliseSearch(text).split(' ').filter(w => w.length > 2 && !ALT_GENERIC_WORDS.has(w) && !/\d/.test(w));
+}
 
 function altScore(alt, buy) {
   const needle = normaliseSearch(alt);
@@ -1901,19 +1905,40 @@ function altScore(alt, buy) {
   if (altKind && buyKind && altKind !== buyKind) return 0;
   if (name === needle) return 100;
   if (name.includes(needle) || needle.includes(name)) return 90;
-  const altWords = needle.split(' ').filter(w => w.length > 2 && !ALT_GENERIC_WORDS.has(w));
+  const altWords = distinctiveAltWords(alt);
+  const buyWords = distinctiveAltWords(buy.name);
   if (!altWords.length) return 0;
-  const nameWords = new Set(name.split(' '));
-  const hit = altWords.filter(w => nameWords.has(w));
-  if (hit.length === altWords.length) return 80;
+  const buySet = new Set(buyWords);
+  const overlap = altWords.filter(w => buySet.has(w));
+  if (!overlap.length) return 0;
+  if (overlap.length === altWords.length) return 80;
+  const altCovered = overlap.length / altWords.length;
+  const buyCovered = buyWords.length ? overlap.length / buyWords.length : 0;
+  if (overlap.length >= 2 && altCovered >= 0.6 && buyCovered >= 0.5) return 50 + overlap.length;
   return 0;
 }
 
+function altCoverage(alt, buy) {
+  const altWords = distinctiveAltWords(alt);
+  const buyWords = distinctiveAltWords(buy.name);
+  const buySet = new Set(buyWords);
+  const overlap = altWords.filter(w => buySet.has(w)).length;
+  return {
+    altCovered: altWords.length ? overlap / altWords.length : 0,
+    buyCovered: buyWords.length ? overlap / buyWords.length : 0,
+    overlap
+  };
+}
+
 function bestBuyForAlt(alt, buys) {
-  const scored = buys.map(b => ({ b, s: altScore(alt, b) })).filter(x => x.s > 0).sort((a,b) => b.s - a.s || a.b.name.localeCompare(b.b.name));
+  const scored = buys.map(b => ({ b, s: altScore(alt, b), ...altCoverage(alt, b) }))
+    .filter(x => x.s > 0)
+    .sort((a,b) => b.s - a.s || b.altCovered - a.altCovered || b.buyCovered - a.buyCovered || b.overlap - a.overlap);
   if (!scored.length) return null;
-  if (scored.length > 1 && scored[0].s === scored[1].s) return null;
-  return scored[0].b;
+  const top = scored[0];
+  const tied = scored.filter(x => x.s === top.s && x.altCovered === top.altCovered && x.buyCovered === top.buyCovered && x.overlap === top.overlap);
+  if (tied.length > 1) return null;
+  return top.b;
 }
 
 function naturalSwaps(p) {
