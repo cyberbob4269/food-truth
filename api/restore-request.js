@@ -1,5 +1,5 @@
 const crypto = require('crypto');
-const { handleOptions, send, readJson, clientIp, rateLimit, signPayload } = require('./_lib/http');
+const { handleOptions, send, readJson, clientIp, rateLimit, sealPayload, restoreCodeMac } = require('./_lib/http');
 const { stripeClient, findPaidFoodTruthSessionByEmail } = require('./_lib/stripe-foodtruth');
 const { sendRestoreEmail } = require('./_lib/email');
 
@@ -20,31 +20,38 @@ module.exports = async function handler(req, res) {
   catch (_) { return send(res, 400, { error: 'Invalid JSON' }); }
 
   const email = String(body.email || '').trim().toLowerCase();
+  const nonce = crypto.randomBytes(16).toString('hex');
   const decoyCode = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
-  const challengeBase = {
-    typ: 'restore',
-    email,
-    codeHash: crypto.createHash('sha256').update(decoyCode).digest('hex'),
-    sid: '',
-    exp: Date.now() + 15 * 60 * 1000
-  };
+  let code = decoyCode;
+  let sid = '';
 
   const stripe = stripeClient();
   if (stripe && process.env.FOODTRUTH_UNLOCK_HMAC_SECRET && email.includes('@')) {
     try {
       const session = await findPaidFoodTruthSessionByEmail(stripe, email);
       if (session) {
-        const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
-        challengeBase.codeHash = crypto.createHash('sha256').update(code).digest('hex');
-        challengeBase.sid = session.id;
+        code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
+        sid = session.id;
         await sendRestoreEmail(email, code);
       }
     } catch (_) {
-      // Keep the public response identical whether lookup or email fails.
+      code = decoyCode;
+      sid = '';
     }
   }
 
   let challenge = '';
-  try { challenge = signPayload(challengeBase); } catch (_) { challenge = ''; }
+  try {
+    challenge = sealPayload({
+      typ: 'restore',
+      email,
+      nonce,
+      codeMac: restoreCodeMac(email, code, nonce),
+      sid,
+      exp: Date.now() + 15 * 60 * 1000
+    });
+  } catch (_) {
+    challenge = '';
+  }
   return send(res, 200, { ...GENERIC, challenge });
 };

@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 const paid = require('./_lib/paid-catalog');
-const { handleOptions, send, readJson, clientIp, rateLimit, signPayload, verifySignedPayload } = require('./_lib/http');
+const { handleOptions, send, readJson, clientIp, rateLimit, signPayload, unsealPayload, restoreCodeMac } = require('./_lib/http');
+const { stripeClient, sessionIsPaidFoodTruth } = require('./_lib/stripe-foodtruth');
 
 module.exports = async function handler(req, res) {
   if (handleOptions(req, res)) return;
@@ -13,17 +14,25 @@ module.exports = async function handler(req, res) {
   try { body = await readJson(req); }
   catch (_) { return send(res, 400, { error: 'Invalid JSON' }); }
 
-  const payload = verifySignedPayload(String(body.challenge || ''));
+  const payload = unsealPayload(String(body.challenge || ''));
   const email = String(body.email || '').trim().toLowerCase();
   const code = String(body.code || '').trim();
-  const codeHash = crypto.createHash('sha256').update(code).digest('hex');
-  if (!payload || payload.typ !== 'restore' || payload.email !== email || payload.codeHash !== codeHash || !payload.sid) {
+  let expected = '';
+  try { expected = restoreCodeMac(email, code, payload?.nonce || ''); } catch (_) { expected = ''; }
+  const macOk = payload && expected && payload.codeMac && expected.length === payload.codeMac.length
+    && crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(payload.codeMac));
+  if (!payload || payload.typ !== 'restore' || payload.email !== email || !macOk || !payload.sid) {
     return send(res, 401, { error: 'That code could not be verified' });
   }
 
+  const stripe = stripeClient();
+  if (!stripe) return send(res, 503, { error: 'Unlock verification is not configured' });
+  const session = await sessionIsPaidFoodTruth(stripe, payload.sid);
+  if (!session) return send(res, 401, { error: 'That code could not be verified' });
+
   const token = signPayload({
     typ: 'unlock',
-    sid: payload.sid,
+    sid: session.id,
     exp: Date.now() + 180 * 24 * 60 * 60 * 1000
   });
   return send(res, 200, {

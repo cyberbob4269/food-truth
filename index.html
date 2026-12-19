@@ -4175,6 +4175,8 @@ function applyPaidCatalog(catalog) {
     if (!p.didYouKnow && ORIGINAL_DID_YOU_KNOW[p.id]) p.didYouKnow = ORIGINAL_DID_YOU_KNOW[p.id];
   });
   paidCatalogLoaded = true;
+  searchCacheKey = '';
+  searchCacheResults = [];
   return true;
 }
 async function apiPost(path, body) {
@@ -4190,9 +4192,10 @@ async function loadCatalogWithToken(token) {
   const res = await fetch(apiUrl('/api/catalog'), {
     headers: { Authorization: `Bearer ${token}` }
   });
-  if (!res.ok) return false;
+  if (res.status === 401 || res.status === 403) return 'auth';
+  if (!res.ok) return 'temp';
   const catalog = await res.json();
-  return applyPaidCatalog(catalog);
+  return applyPaidCatalog(catalog) ? 'ok' : 'temp';
 }
 function isProductFree(p) {
   return FREE_CAT_IDS.has(p.catId);
@@ -4239,10 +4242,10 @@ async function restoreExistingUnlock() {
   const token = getUnlockToken();
   if (!token) return;
   try {
-    const ok = await loadCatalogWithToken(token);
-    if (!ok) clearUnlockToken();
+    const result = await loadCatalogWithToken(token);
+    if (result === 'auth') clearUnlockToken();
   } catch (_) {
-    clearUnlockToken();
+    // Keep a saved token when the catalogue request fails temporarily.
   }
 }
 
@@ -4398,76 +4401,13 @@ const RICH_DETAIL_CATS = new Set([
 const ORIGINAL_PRODUCT_IDS = new Set(['sca6','cta6','cta7','ica2','ica4']);
 
 const VERDICT_BASIS = {
-  'fish-seafood':'Species, production method, traceability and certification',
-  'fish-fingers':'Fish percentage, fish form, species and certification',
-  ketchup:'Tomato content, sugar, salt, sweeteners and formulation',
-  mayonnaise:'Oil and egg percentages, recipe type, texture ingredients and value',
-  tea:'Leaf quality, sourcing, certification and tea-bag materials',
-  honey:'Origin, producer traceability and authenticity signals',
-  'coconut-oil':'Processing method, origin, refinement and packaging',
-  'pasta-sauce':'Tomato percentage, added sugar, oils and recipe length',
-  'soft-cheese':'Dairy content, fat level, starches, gums and emulsifying salts',
-  juice:'Fruit percentage, added sweetening, processing and portion context',
-  'baking-powder':'Raising acid, filler disclosure and allergen clarity',
-  bacon:'Pork percentage, added water, curing method and preservatives',
-  coffee:'Coffee format, product quality, value, sourcing and packaging',
-  cereal:'Sugar per 100g, wholegrain content, ingredients and realistic portions',
   'dairy-milk':'Production method, farm traceability, processing and value—not additives in plain milk',
-  pasta:'Ingredients, extrusion method, processing and cooking quality',
-  'bottled-water':'Source, treatment, value, packaging and transport—not a blanket safety warning',
-  'stock-gravy':'Salt, named food content, flavour systems, starches and fats',
-  burgers:'Beef percentage, added water, binders, sugars and preservatives',
-  chocolate:'Cocoa content, fats, fillings, emulsifiers and product type',
-  'baked-beans':'Bean and tomato content, sweetening, thickeners and recipe complexity',
-  'ice-cream':'Dairy content, vegetable fats, sugars, emulsifiers, stabilisers and air',
-  cheddar:'Milk source, maturation, format, additives and value',
-  'chicken-soup':'Declared chicken percentage, soup type, salt, formulation and value',
-  'chopped-pork':'Meat percentage, cut and processing, fat, salt, origin and curing ingredients',
-  'corned-beef':'Beef declaration, fat, saturated fat, salt, origin and value',
-  'cornish-pasties':'Protected origin, recipe compliance, beef and vegetable percentages, and nutrition',
-  'sausage-rolls':'Whole-product pork percentage, filling formulation, pastry fat, sourcing and portion nutrition',
-  'pork-pies':'Protected origin, pork percentage, curing, pastry formulation and whole-pie nutrition',
-  'canned-tuna':'Species, fishing method, certification, traceability, packing medium and drained weight',
-  ham:'Pork percentage, added water, binding ingredients, curing, origin, welfare and salt',
-  yoghurt:'Added sugar or sweeteners, protein, live cultures, straining and recipe length',
-  crisps:'Blind-tested taste, texture, value, current availability and realistic portion size—not safety',
-  'tinned-tomatoes':'Taste, cooking texture, price, tomato-piece percentage, tomato juice and current recipe'
+  cheddar:'Milk source, maturation, format, additives and value'
 };
 
 const SHOPPING_GUIDANCE = {
-  'fish-fingers':'Choose a product that names the fish species, says fillet rather than minced or formed fish, gives a high fish percentage and carries credible certification such as MSC.',
-  ketchup:'Compare the tomato percentage, sugar and salt per 100g, then check whether a reduced-sugar bottle replaces sugar with sweeteners.',
-  mayonnaise:'First identify full-fat, light or vegan, then compare oil and egg percentages, water position, starches or gums, sugar, salt and the current price per 100g.',
-  tea:'Look for clear origin or certification, real fruit or spice ingredients where relevant, and an up-to-date plastic-free tea-bag statement.',
-  honey:'Prefer a named country, region or beekeeper. “Packed in the UK” does not mean the honey was produced in the UK.',
-  'coconut-oil':'Look for virgin or extra-virgin oil, a named origin, a stated extraction method and—if it matters to you—a glass jar.',
-  'pasta-sauce':'Put products with tomatoes first and a high tomato percentage ahead of sauces bulked with water, sugar, starch or cream.',
-  'soft-cheese':'Plain full-fat soft cheese often has the shortest recipe. Compare milk, cream, salt and cultures with the starches and gums used in lighter or flavoured tubs.',
-  juice:'Check whether it is 100% juice, a diluted juice drink, a squash or a smoothie. Even pure juice is best treated as a modest 150ml portion.',
-  'baking-powder':'Check which raising acid is used and whether the starch filler is named, especially when wheat or gluten matters to your household.',
-  bacon:'Compare pork percentage first. Dry-cured bacon should not contain added water; then check salt, nitrite or nitrate preservatives and welfare certification.',
-  coffee:'Compare like with like—instant, ground and pods—and include price per cup, certification and the real recycling route for proprietary capsules.',
-  cereal:'Use the per-100g column, not the suggested serving. Favour wholegrain as the first ingredient and around 5g sugar or less per 100g.',
   'dairy-milk':'For plain milk, focus on organic certification, farm or cooperative traceability, homogenisation and heat treatment rather than looking for an additive list.',
-  pasta:'For plain dried pasta, look for durum wheat semolina, bronze-die extrusion where texture matters, and no convenience ingredients you do not need.',
-  'bottled-water':'Check the water source and treatment, then decide whether the packaging, transport distance and price offer any advantage over safe tap water in a reusable bottle.',
-  'stock-gravy':'Compare salt on the same prepared basis, then look for meaningful named meat or vegetable content ahead of flavour enhancers, starches and binding fats.',
-  burgers:'Start with beef percentage. A good beef burger needs little beyond beef and seasoning; added water usually brings binders, starches or preservatives with it.',
-  chocolate:'Decide whether you are buying chocolate or a filled wafer, biscuit or fondant confection. Compare cocoa solids, cocoa butter, vegetable fats and emulsifiers.',
-  'baked-beans':'Compare bean and tomato percentages, then look for added sugar or sweeteners and whether modified starch is being used to make a thin sauce seem thicker.',
-  'ice-cream':'Look for a dairy-led recipe beginning with milk or cream. Vegetable fat, multiple syrups, emulsifiers and stabilisers usually indicate a more engineered frozen dessert.',
-  cheddar:'For block cheddar, look for milk, salt, cultures and rennet plus a clear maturation period. Grated, spreadable and lighter variants often need extra ingredients.',
-  'chicken-soup':'Compare the declared chicken percentage first, then decide whether you want a cream soup, instant mug or substantial chunky meal; finish with salt per realistic portion.',
-  'chopped-pork':'Compare meat percentage, fat and salt per 100g, then check origin, mechanically separated meat statements, added water, starch, phosphates and nitrite.',
-  'corned-beef':'Use the per-100g nutrition panel: compare fat, saturates and salt alongside the beef declaration, origin and price. A short recipe is not automatically a low-salt product.',
-  'cornish-pasties':'For authentic origin, look for the exact protected name Cornish Pasty and the UK GI mark. Then compare beef percentage and the fat, saturates, salt and calories in one whole pasty.',
-  'sausage-rolls':'Compare the percentage of pork in the whole roll—not merely the filling percentage—then check the pastry fat and the fat, saturates and salt in one realistic roll.',
-  'pork-pies':'If provenance matters, look for the exact protected Melton Mowbray name and UK GI mark. Then compare whole-product pork percentage and nutrition for the portion you will actually eat.',
-  'canned-tuna':'Name the species, look for MSC or a clear pole-and-line or FAD-free statement, compare drained weight and choose spring water, brine or oil according to your nutrition and recipe needs.',
-  ham:'Compare pork percentage and origin, then look for added water, phosphates, starches or extra protein. Even a short premium recipe needs a salt check.',
-  yoghurt:'For an everyday tub, start with milk and live cultures, then compare protein and sugars per 100g. Check whether flavoured or low-fat recipes add sugar, sweeteners, starches or gums.',
-  crisps:'Use the result to find flavour and value, then compare calories and salt per realistic serving. A blind taste score is not a health or safety score.',
-  'tinned-tomatoes':'Read chopped-tomato and tomato-juice declarations together, then choose the price and cooking texture that suit the dish. Do not mistake declared tomato juice for hidden filler.'
+  cheddar:'For block cheddar, look for milk, salt, cultures and rennet plus a clear maturation period. Grated, spreadable and lighter variants often need extra ingredients.'
 };
 
 function productTruth(p, categoryInsight) {

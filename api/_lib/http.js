@@ -90,6 +90,39 @@ function signPayload(payload) {
   return `${body}.${sig}`;
 }
 
+function sealPayload(payload) {
+  const secret = hmacSecret();
+  if (!secret) throw new Error('missing hmac secret');
+  const key = crypto.createHash('sha256').update(`foodtruth-seal:${secret}`).digest();
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+  const encrypted = Buffer.concat([cipher.update(JSON.stringify(payload), 'utf8'), cipher.final()]);
+  return Buffer.concat([iv, cipher.getAuthTag(), encrypted]).toString('base64url');
+}
+
+function unsealPayload(token) {
+  const secret = hmacSecret();
+  if (!secret || !token) return null;
+  try {
+    const raw = Buffer.from(String(token), 'base64url');
+    if (raw.length < 29) return null;
+    const key = crypto.createHash('sha256').update(`foodtruth-seal:${secret}`).digest();
+    const decipher = crypto.createDecipheriv('aes-256-gcm', key, raw.subarray(0, 12));
+    decipher.setAuthTag(raw.subarray(12, 28));
+    const payload = JSON.parse(Buffer.concat([decipher.update(raw.subarray(28)), decipher.final()]).toString('utf8'));
+    if (!payload || typeof payload.exp !== 'number' || payload.exp < Date.now()) return null;
+    return payload;
+  } catch (_) {
+    return null;
+  }
+}
+
+function restoreCodeMac(email, code, nonce) {
+  const secret = hmacSecret();
+  if (!secret) throw new Error('missing hmac secret');
+  return crypto.createHmac('sha256', secret).update(`${email}|${code}|${nonce}`).digest('hex');
+}
+
 function verifySignedPayload(token) {
   const secret = hmacSecret();
   if (!secret || !token || !token.includes('.')) return null;
@@ -134,6 +167,9 @@ module.exports = {
   rateLimit,
   signPayload,
   verifySignedPayload,
+  sealPayload,
+  unsealPayload,
+  restoreCodeMac,
   bearerToken,
   handleOptions,
   isAllowedOrigin
