@@ -55,13 +55,14 @@
       #catPills{display:none}
       #catPills.is-open{display:flex}
       header .brand-sub{font-size:.95rem}
-      .hero-strip{padding:.7rem 1rem !important}
+      .hero-strip{padding:.55rem 1rem !important}
       .hero-strip p:first-child{font-size:1.05rem !important}
-      main{padding:.85rem .85rem !important}
-      #searchWrap{margin-bottom:.7rem !important}
-      #catMobileBar{margin-bottom:.55rem}
-      .verdict-row{margin-bottom:.55rem !important}
-      header > div > div{padding:.55rem 0 !important}
+      main{padding:.7rem .85rem !important}
+      #searchWrap{margin-bottom:.55rem !important}
+      #catMobileBar{margin-bottom:.45rem}
+      .verdict-row{margin-bottom:.45rem !important;gap:.35rem !important}
+      .verdict-row .vpill, #factFilter, #cntLockedWrap{padding:.35rem .7rem !important}
+      header > div > div{padding:.45rem 0 !important}
     }
   </style>
 </head>
@@ -88,8 +89,8 @@
 
 <!-- HERO STRIP -->
 <div class="hero-strip" style="background:linear-gradient(135deg,#0a1a0a 0%,#09090f 50%,#1a0a0a 100%);border-bottom:1px solid #1e2230;padding:1.5rem 1rem;text-align:center">
-  <p style="font-size:1.15rem;color:#e2e8f0">Know what's <span style="color:#4ade80;font-weight:600">good</span>. Avoid what's <span style="color:#f87171;font-weight:600">bad</span> in your UK supermarket.</p>
-  <p style="font-size:1.05rem;color:#cbd5e1;margin-top:.4rem">Research-backed verdicts on <span id="heroCount" style="color:#f8fafc;font-weight:700">0</span> products across <span id="heroCatCount" style="color:#f8fafc;font-weight:700">0</span> categories</p>
+  <p style="font-size:1.15rem;color:#e2e8f0">Helping UK shoppers choose the <span style="color:#4ade80;font-weight:600">least processed foods</span> and the most natural alternatives.</p>
+  <p style="font-size:1.05rem;color:#cbd5e1;margin-top:.4rem">Backed by real labels and independent research · <span id="heroCount" style="color:#f8fafc;font-weight:700">0</span> products across <span id="heroCatCount" style="color:#f8fafc;font-weight:700">0</span> categories</p>
 </div>
 
 <!-- MAIN -->
@@ -120,7 +121,10 @@
       All &nbsp;<span id="cntAll" style="background:#1e2230;color:#e2e8f0;font-size:.95rem;padding:.1rem .45rem;border-radius:9999px">0</span>
     </button>
     <button class="vpill" type="button" data-v="buy" style="display:flex;align-items:center;gap:.4rem;padding:.45rem .95rem;border-radius:9999px;font-size:1rem;font-weight:600;cursor:pointer;border:1px solid #14532d;background:#141720;color:#4ade80;transition:all .15s">
-      ✓ Good picks &nbsp;<span id="cntBuy" style="background:#052e16;color:#4ade80;font-size:.95rem;padding:.1rem .45rem;border-radius:9999px">0</span>
+      ✓ Natural Picks / Buy &nbsp;<span id="cntBuy" style="background:#052e16;color:#4ade80;font-size:.95rem;padding:.1rem .45rem;border-radius:9999px">0</span>
+    </button>
+    <button class="vpill" type="button" data-v="natural" style="display:flex;align-items:center;gap:.4rem;padding:.45rem .95rem;border-radius:9999px;font-size:1rem;font-weight:600;cursor:pointer;border:1px solid #14532d;background:#141720;color:#86efac;transition:all .15s">
+      Natural Picks only &nbsp;<span id="cntNatural" style="background:#052e16;color:#86efac;font-size:.95rem;padding:.1rem .45rem;border-radius:9999px">0</span>
     </button>
     <button class="vpill" type="button" data-v="avoid" style="display:flex;align-items:center;gap:.4rem;padding:.45rem .95rem;border-radius:9999px;font-size:1rem;font-weight:600;cursor:pointer;border:1px solid #7f1d1d;background:#141720;color:#f87171;transition:all .15s">
       ✗ Avoid list &nbsp;<span id="cntAvoid" style="background:#2d0a0a;color:#f87171;font-size:.95rem;padding:.1rem .45rem;border-radius:9999px">0</span>
@@ -135,6 +139,11 @@
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
     <p id="resultsInfo" style="font-size:1rem;color:#cbd5e1"></p>
   </div>
+
+  <aside id="chickenLabelBox" style="display:none;margin-bottom:1rem;padding:1rem 1.1rem;background:#141720;border:1px solid #2a2d3e;border-radius:.85rem">
+    <h2 style="font-size:1.15rem;color:#fff;margin-bottom:.45rem">How to read a chicken label</h2>
+    <p style="font-size:1.05rem;color:#cbd5e1;line-height:1.55">Look for 100% chicken, with no added water, maltodextrin or binders. Air-chilled birds are a useful extra check. For welfare, look for a slower-growing breed, the Better Chicken Commitment, or certified organic. A brief eggy smell when you open a gas-packed tray is usually ordinary confinement odour. If the smell lingers, or the meat is slimy, do not eat it.</p>
+  </aside>
 
   <!-- GRID -->
   <div id="grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem"></div>
@@ -236,16 +245,22 @@ const CATS = [
   ]},
   { id:"meat", name:"Meat", emoji:"🥩", products:[
     {id:"ma2",v:"avoid",name:"Polish Frozen Chicken (Superdrob supplier)",brand:"Various retailers",store:"Asda, Lidl, Iceland, Aldi, Co-op, Morrisons, Sainsbury's, Boots",warn:"No easy way to identify affected products — avoid all unbranded frozen Polish chicken",reason:"Linked to 480 UK Salmonella cases since 2020. One person died. Half the victims were children. Bacteria carried MCR-1 gene — resistant to colistin, the last-resort antibiotic. FSA sat on this information for 6 months without alerting doctors.",alts:["Co-op Fresh Chicken","M&S Select Farms Chicken","Local butcher"]},
-    {id:"ma4",v:"avoid",name:"Tesco Rosidene Farm Products",brand:"Tesco (fake farm brand)",store:"Tesco",reason:"Rosidene Farm does not exist anywhere in the UK. Completely invented. Factory-farmed meat sold under a fabricated heritage identity with barn imagery, countryside scenes, a farmer in a flat cap.",alts:["M&S Select Farms","Waitrose Duchy Organic","Local butcher"]},
-    {id:"ma5",v:"avoid",name:"Sainsbury's British Chicken Breast Fillets (standard)",brand:"Sainsbury's",store:"Sainsbury's",reason:"Fast-grown breeds cause woody breast syndrome — rubbery texture, won't absorb marinades, weeps unnatural liquid when cooked. 2023: farms supplying Sainsbury's caught on camera with overcrowded, sick, injured animals. Sainsbury's suspended the supplier after footage emerged.",alts:["M&S Select Farms Chicken","Waitrose Duchy Organic Chicken","Co-op Chicken"]},
-    {id:"ma6",v:"avoid",name:"Two Sisters Food Group Chicken",brand:"Two Sisters Food Group",store:"Multiple (Tesco, Sainsbury's, M&S, Aldi, Lidl)",reason:"2017: hidden cameras caught workers picking chicken off the factory floor and returning it to the production line. 6 million birds/week — one third of all UK supermarket chicken. No label tells you which products came from them.",alts:["Co-op Chicken","M&S Select Farms Chicken","Local butcher"]},
+    {id:"ma4",v:"avoid",name:"Tesco Rosidene Farm Products",brand:"Tesco (brand name, not a named farm)",store:"Tesco",reason:"Rosidene is a Tesco range name, not a named supplying farm. Standard Tesco fresh chicken is an indoor range. The RSPCA says most UK meat chickens are slaughtered at about 35 days. Check the pack for 100% chicken, welfare labels and breed claims rather than relying on farm-style branding.",alts:["M&S Oakham Gold Chicken Breast Fillets","Waitrose own-brand chicken","Certified organic chicken"],checkedDate:"2026-12",sources:[{label:"RSPCA: chickens reared for meat",url:"https://www.rspca.org.uk/adviceandwelfare/farm/meatchickens",note:"Most UK broilers slaughtered at about 35 days."},{label:"Compassion in World Farming selective breeding report, 2022",url:"https://www.ciwf.org.uk/media/7452117/selective-breeding-report-september-2022.pdf",note:"Campaign report: traditional slaughter around 84 days; modern fast-growing birds often 35–38 days."}]},
+    {id:"ma5",v:"avoid",name:"Sainsbury's British Chicken Breast Fillets (standard)",brand:"Sainsbury's",store:"Sainsbury's",reason:"Standard Sainsbury's fresh chicken is an indoor range. Fast-growing UK meat chickens are typically slaughtered at about 35 days, compared with about 84 days in the 1950s. A 2020 Animals study of Ross 308 breasts found woody-breast meat had lower protein on a wet basis (18.67% vs 22.12%) alongside higher moisture; the protein difference was not significant on a dry basis. Check the current pack for added water and welfare labels.",alts:["M&S Oakham Gold Chicken Breast Fillets","Waitrose own-brand chicken","Certified organic chicken"],checkedDate:"2026-12",sources:[{label:"Tangsrianugul et al., Animals, 2020",url:"https://www.mdpi.com/2076-2615/10/12/2272",note:"Peer-reviewed lab study, small Thai sample (5 woody breast vs 7 controls). Funded by NSTDA, Thailand Research Fund and MHESI Thailand."},{label:"RSPCA meat chicken farming",url:"https://www.rspca.org.uk/adviceandwelfare/farm/meatchickens",note:"Most broilers slaughtered around 35 days."}]},
+    {id:"ma6",v:"avoid",name:"Two Sisters / 2 Sisters chicken supply",brand:"2 Sisters Food Group",store:"Historical supplier to several UK retailers",reason:"This is historical supplier context, not a current pack verdict. In September 2017 a Guardian and ITV investigation filmed hygiene and date-label problems at a 2 Sisters West Bromwich plant, including chicken picked up from the floor and returned to the line. The Food Standards Agency later reported sporadic poor hygiene. Packs do not always name the processor, so judge today’s product on its current label, welfare marks and retailer standards. For a current 100% chicken breast with Better Chicken Commitment standards, see M&S Oakham Gold.",alts:["M&S Oakham Gold Chicken Breast Fillets","Waitrose own-brand chicken","Local independent butcher chicken"],checkedDate:"2026-12",sources:[{label:"Guardian, 28 September 2017: 2 Sisters investigation",url:"https://www.theguardian.com/business/2017/sep/28/uks-top-supplier-of-supermarket-chicken-fiddles-food-safety-dates",note:"Contemporary news investigation."},{label:"Guardian, 2 March 2018: FSA findings",url:"https://www.theguardian.com/business/2018/mar/02/2-sisters-guilty-of-poor-hygiene-at-poultry-plants-fsa-finds",note:"Reported FSA findings of sporadic poor hygiene, not a current plant audit."}]},
+    {id:"ma10",v:"avoid",name:"Iceland Chicken Breast Fillets (frozen)",brand:"Iceland",store:"Iceland",reason:"Iceland’s current 1.2kg frozen chicken breast listing says the fillets are sold with added water. The published ingredients are chicken breast fillet (82%), water, maltodextrin, salt, citrus fibre and sodium carbonates. That listing does not name phosphates. Other pack sizes have listed sodium citrates as well, so read the bag in your hand. 82% chicken means you are also paying for the added water and binders.",alts:["M&S Oakham Gold Chicken Breast Fillets","Waitrose own-brand chicken","Local independent butcher chicken"],checkedDate:"2026-12",sources:[{label:"Iceland Chicken Breast Fillets 1.2kg product page",url:"https://www.iceland.co.uk/p/iceland-chicken-breast-fillets-1.2kg/38563.html",note:"Retailer label checked December 2026. Page said the product was currently unavailable, so confirm the bag if stock returns."}]},
+    {id:"ma11",v:"avoid",name:"Standard fast-grown supermarket chicken",brand:"Asda, Morrisons, Tesco, Aldi Ashfields, Lidl Birchwood",store:"Asda, Morrisons, Tesco, Aldi, Lidl",reason:"These standard indoor ranges are the everyday fast-growing chicken sold by the major grocers. Aldi’s current poultry brand is Ashfields; older reporting used Ashfield Farm. Lidl’s British meat brand is Birchwood; Lidl told MPs it removed “Farm” from own-label names in 2019. The RSPCA says most UK broilers are slaughtered at about 35 days. A 2020 Humane League UK photo survey of standard own-brand breast fillets found white striping in 85% of packets, versus 11% of higher-welfare packets. That was a campaign-group visual survey, not a peer-reviewed trial. Look for 100% chicken and a slower-growing or organic label.",alts:["M&S Oakham Gold Chicken Breast Fillets","Waitrose own-brand chicken","Certified organic chicken"],checkedDate:"2026-12",sources:[{label:"Aldi UK poultry listing",url:"https://www.aldi.co.uk/products/fresh-food/poultry/k/1588161416978050004",note:"Current Ashfields brand, checked December 2026."},{label:"Lidl letter to EFRA Committee, 1 May 2024",url:"https://committees.parliament.uk/publications/45059/standard/pdf/",note:"Lidl said farm branding was removed five years earlier; Birchwood remains the British meat brand."},{label:"Humane League UK white striping report, 2020",url:"https://assets.ctfassets.net/ww1ie0z745y7/6c2m3SlCRioTbdMeBXpNnT/334cacbff0ce304740f3dd7ed17b0b28/White_Striping_in_Supermarket_Chicken.pdf",note:"Campaign-group visual survey of supermarket packs in 2020."},{label:"RSPCA meat chickens",url:"https://www.rspca.org.uk/adviceandwelfare/farm/meatchickens",note:"Most broilers slaughtered at about 35 days."}]},
     {id:"ma7",v:"avoid",name:"Ye Olde Oak Hot Dogs",brand:"Ye Olde Oak",store:"Various",reason:"60% mechanically separated chicken (66% in jumbo). MSC is pressure-blasted bone/carcass paste — not meat in any recognisable form. Rest is water, rice flour, and collagen. Heritage branding, industrial paste reality.",alts:["Local butcher sausages","Higher meat content branded sausages"]},
     {id:"ma8",v:"avoid",name:"Supermarket Wet-Cured Bacon (standard ranges)",brand:"Tesco, Asda, Sainsbury's, Morrisons standard",store:"All major supermarkets",reason:"Made in 2 hours via brine injection (water, salt, liquid smoke, phosphates E450/E452). Traditional cure takes weeks. Up to 10% added water — the legal maximum. Cook it and your pan fills with white milky liquid. Bacon curls, shrinks dramatically.",alts:["Simon Howie Dry-Cured Bacon","Local butcher dry-cured bacon"]},
     {id:"ma9",v:"avoid",name:"Tesco 20% Fat Beef Mince",brand:"Tesco",store:"Tesco",reason:"Fat from the worst cuts that can't be sold on shelves. Lose half the weight to rendered fat when cooking. That vivid red colour isn't freshness — it's modified atmosphere packaging (high-oxygen gas flushing). Without it, you'd see grey, lifeless meat.",alts:["Aldi Specially Selected Aberdeen Angus Mince","Waitrose Duchy Organic Mince","Local butcher"]},
-    {id:"mb1",v:"buy",name:"Co-op Fresh Chicken",brand:"Co-op",store:"Co-op",reason:"Zero chickens above contamination threshold for 3 consecutive years (2024 data). The only major supermarket with this record. Rigorous supplier selection that actually works — not just a policy document.",hl:"Safest supermarket chicken — by a wide margin"},
-    {id:"mb2",v:"buy",name:"M&S Select Farms Range",brand:"M&S Select Farms",store:"M&S",warn:"Specifically Select Farms range only — not standard M&S meat",reason:"Named farms, specified breeds, traceable to specific farms and individual animals. Slower-growing chicken breeds — no woody breast syndrome. Dry-aged beef that's actually been aged. Outdoor-bred pork as standard. Premium price justified with proof.",hl:"Best supermarket meat overall"},
+    {id:"mb1",v:"buy",name:"Co-op Fresh Chicken",brand:"Co-op",store:"Co-op",reason:"Co-op has published campylobacter results and, in 2023, stayed below the Food Standards Agency’s 7% target for birds above 1,000 CFU/g. Reported figures were 3.5% in July–September 2023 and 2.6% in October–December 2023, so the older “zero contamination for three years” line is out of date. Co-op has not signed the Better Chicken Commitment. Its Space to Thrive fresh chicken uses a lower stocking density, but reporting says the birds are still fast-growing breeds. Check the pack, or choose organic or Better Chicken Commitment chicken if breed and welfare are the priority.",hl:"Check the label: food-safety record is not the same as slower-growing chicken",checkedDate:"2026-12",sources:[{label:"Food Safety News, 16 April 2024",url:"https://www.foodsafetynews.com/2024/04/waitrose-points-to-external-factors-for-high-campylobacter-results/",note:"Reported retailer campylobacter results for late 2023, including Co-op 3.5% then 2.6%."},{label:"The Grocer, 28 February 2024",url:"https://www.thegrocer.co.uk/news/the-co-op-completes-switch-to-higher-welfare-fresh-chicken/688724.article",note:"Co-op moved fresh chicken to 30kg/m² but did not sign the BCC; slower-growing breeds were the remaining gap."}]},
+    {id:"mb2",v:"buy",name:"M&S Select Farms Range",brand:"M&S Select Farms",store:"M&S",warn:"For fresh chicken, look specifically for Oakham Gold",reason:"M&S Select Farms is the retailer’s named-farm meat range. For chicken, the current verified buy is Oakham Gold: 100% chicken breast, RSPCA Assured and slower-reared, meeting Better Chicken Commitment standards. Open the Oakham Gold card for the label check.",hl:"See M&S Oakham Gold for the current chicken label",checkedDate:"2026-12",sources:[{label:"M&S Oakham Gold chicken breast listing via Ocado / Plain Food",url:"https://plainfood.co.uk/product/7381",note:"Ingredients read from Ocado on 7 September 2026: Oakham Chicken Breast Fillets (100%)."},{label:"Better Chicken Commitment UK",url:"https://betterchicken.org.uk/better-chicken-commitment/",note:"M&S fresh chicken under Oakham Gold meets BCC standards and is RSPCA Assured."}]},
+    {id:"mb7",v:"buy",name:"Local independent butcher chicken",brand:"Independent butcher",store:"Local butchers",reason:"Ask for chicken that is 100% chicken, with no added water, and preferably air-chilled. If welfare matters, ask whether the birds are a slower-growing breed. A named local supplier is easier to question than a farm-style supermarket brand.",hl:"Ask for 100% chicken and no added water",checkedDate:"2026-12",sources:[{label:"Iceland frozen chicken breast label, December 2026",url:"https://www.iceland.co.uk/p/iceland-chicken-breast-fillets-1.2kg/38563.html",note:"Shows why the 100% chicken check matters: some supermarket chicken is sold with added water and binders."}]},
+    {id:"mb8",v:"buy",name:"M&S Oakham Gold Chicken Breast Fillets",brand:"M&S Oakham Gold",store:"M&S",reason:"Current listings give one ingredient: Oakham chicken breast fillets (100%). M&S describes Oakham Gold as slower-reared and RSPCA Assured, and Compassion in World Farming lists M&S fresh chicken as meeting Better Chicken Commitment standards. M&S and Waitrose are the two UK supermarkets that have signed the Better Chicken Commitment.",hl:"Best verified supermarket chicken breast label",checkedDate:"2026-12",sources:[{label:"Plain Food / Ocado listing for M&S Oakham Gold Chicken Breast Fillets",url:"https://plainfood.co.uk/product/7381",note:"Ingredients read from Ocado on 7 September 2026: 100% chicken breast."},{label:"Better Chicken Commitment UK",url:"https://betterchicken.org.uk/better-chicken-commitment/",note:"M&S fresh chicken meets BCC standards."},{label:"The Grocer, 12 March 2026",url:"https://www.thegrocer.co.uk/news/supermarkets-reluctant-to-sign-up-to-better-chicken-commitment-ngo-warns/716357.article",note:"Only M&S and Waitrose among UK supermarkets fully signed up to the BCC."}]},
+    {id:"mb9",v:"buy",name:"Waitrose own-brand chicken",brand:"Waitrose",store:"Waitrose",reason:"Waitrose said in September 2025 that all its own-brand chicken — fresh, frozen and ingredient — meets the Better Chicken Commitment. That means slower-growing breeds, more space, natural light and enrichment. Check the welfare tier on the pack: Waitrose says the bottom two tiers are absent from its own-brand chicken.",hl:"Best supermarket-wide Better Chicken Commitment range",checkedDate:"2026-12",sources:[{label:"John Lewis Partnership, 1 September 2025",url:"https://www.johnlewispartnership.co.uk/media-centre/latest-news/2025/23637",note:"Waitrose statement that 100% of own-brand chicken meets BCC standards."},{label:"Waitrose chicken labelling",url:"https://www.waitrose.com/ecom/content/sustainability/animal-welfare/chickens/chicken-labelling",note:"Five-tier welfare labels; lower two tiers absent from Waitrose own-brand chicken."}]},
+    {id:"mb10",v:"buy",name:"Certified organic chicken",brand:"Any UK supermarket organic range",store:"UK supermarkets",reason:"UK organic chicken rules require outdoor access and slower growth: organic birds are slaughtered at a minimum of 81 days, and Defra treats slow-growing strains as those gaining no more than 45g a day. Antibiotics are for treatment, not routine growth promotion. Always check the pack still says organic and, for fresh cuts, 100% chicken.",hl:"Best verified welfare baseline if you can find it",checkedDate:"2026-12",sources:[{label:"RSPCA organic meat chicken standards summary",url:"https://www.rspca.org.uk/adviceandwelfare/farm/meatchickens",note:"Organic broilers slaughtered at a minimum of 81 days; outdoor access for at least one third of life."},{label:"Soil Association organic farming standards GB",url:"https://www.soilassociation.org/media/sxrbpbgm/soil-association-farming-organic-standards-gb.pdf",note:"Slow-growing definition and restrictions on routine growth promoters."}]},
     {id:"mb3",v:"buy",name:"Waitrose Duchy Organic Beef Mince",brand:"Duchy Organic",store:"Waitrose",reason:"12% fat, 100% organic British beef, no water, no fillers, no additives. Full organic certification — unannounced annual inspections, no routine antibiotics, genuinely free range.",hl:"Best organic meat option"},
-    {id:"mb4",v:"buy",name:"Waitrose Duchy Organic Free Range Whole Chicken",brand:"Duchy Organic",store:"Waitrose",reason:"Slower-growing breed, no water injection. Doesn't weep white liquid in the pan. You can actually fry it properly. Full organic certification with legal backing. Tastes like chicken used to.",hl:"Best chicken if budget allows"},
+    {id:"mb4",v:"buy",name:"Waitrose Duchy Organic Free Range Whole Chicken",brand:"Duchy Organic",store:"Waitrose",reason:"A Waitrose organic free-range chicken. UK organic rules require outdoor access and a minimum slaughter age of 81 days. Check the current pack for the organic mark and a 100% chicken declaration.",hl:"Organic free-range option at Waitrose",checkedDate:"2026-12",sources:[{label:"RSPCA organic meat chicken standards summary",url:"https://www.rspca.org.uk/adviceandwelfare/farm/meatchickens",note:"Organic slaughter minimum 81 days."}]},
     {id:"mb5",v:"buy",name:"Aldi Specially Selected Aberdeen Angus Steak Mince",brand:"Aldi Specially Selected",store:"Aldi",warn:"Specially Selected range only — not Aldi basics",reason:"5% fat, 100% British Aberdeen Angus. No water injection. Aldi's fixed-price long-term supplier contracts give farmers stability. Low prices from efficient operations, not cutting product quality.",hl:"Best budget-friendly real meat"},
     {id:"mb6",v:"buy",name:"Simon Howie Dry-Cured Back Bacon",brand:"Simon Howie",store:"Tesco Scotland, selected Tesco England",reason:"No added water. Completely dry-cured by hand. Traditional weeks-long cure. When you cook it, clean fat comes out — no white liquid, no dramatic shrinkage. This is what bacon used to taste like.",hl:"Best bacon in a supermarket"}
   ]},
@@ -821,19 +836,19 @@ const INSIGHTS = {
     ]
   },
   meat:{
-    headline:"The Truth About UK Supermarket Meat",
+    headline:"How to read a chicken label",
     facts:[
-      "Tesco's 'Woodside Farm' and 'Rosidene Farm' don't exist — completely invented to sell factory-farmed products",
-      "Two Sisters Food Group processes 6 million birds/week — supplying ~1/3 of all UK supermarket chicken",
-      "Polish Superdrob chicken: 480 UK Salmonella cases, 1 death — bacteria has MCR-1 antibiotic resistance gene",
-      "Standard wet-cured bacon: made in 2 hours with water injection. Traditional dry cure takes weeks.",
-      "Richmond sausages: 42% pork (UK legal minimum). Contains carmine — pink dye from crushed insects.",
-      "Red Tractor inspections are announced — farms know auditors are coming and can prepare accordingly"
+      "Look for 100% chicken. Added water, maltodextrin or binders mean you are paying for more than meat.",
+      "Air-chilled is a useful extra check where the pack says so.",
+      "For welfare, look for a slower-growing breed, Better Chicken Commitment, or certified organic.",
+      "Most UK meat chickens are slaughtered at about 35 days; organic birds at a minimum of 81 days.",
+      "A brief eggy smell on opening a gas-packed tray is usually ordinary confinement odour. If it lingers, or the meat is slimy, do not eat it."
     ],
     labels:[
-      {n:"Soil Association Organic",c:"green",d:"Unannounced annual inspections. Genuinely free range. No routine antibiotics. The gold standard."},
-      {n:"RSPCA Assured",c:"yellow",d:"Better than Red Tractor. More space, better conditions. Doesn't require outdoor rearing."},
-      {n:"Red Tractor",c:"yellow",d:"Baseline food safety standard. Announced inspections. Covers traceability, not welfare quality."}
+      {n:"100% chicken",c:"green",d:"The ingredient list should name chicken only, with no added water or binders."},
+      {n:"Better Chicken Commitment",c:"green",d:"Slower-growing breeds, more space, natural light and enrichment. M&S and Waitrose are the UK supermarket signatories."},
+      {n:"Organic",c:"green",d:"Outdoor access and a minimum 81-day slaughter age under UK organic rules."},
+      {n:"Farm-style brand name",c:"yellow",d:"A range name such as Rosidene, Ashfields or Birchwood is not proof of a named farm."}
     ]
   },
   bread:{
@@ -1463,6 +1478,7 @@ function refreshCounts() {
   document.getElementById('catCountMobile').textContent = CATS.length;
   document.getElementById('cntAll').textContent = ALL.length;
   document.getElementById('cntBuy').textContent = visible.filter(p=>p.v==='buy').length;
+  document.getElementById('cntNatural').textContent = visible.filter(p=>p.v==='buy').length;
   document.getElementById('cntAvoid').textContent = visible.filter(p=>p.v==='avoid').length;
   document.getElementById('cntFacts').textContent = visible.filter(p=>p.didYouKnow).length;
   const lockedWrap = document.getElementById('cntLockedWrap');
@@ -1693,7 +1709,9 @@ function passesActiveFilters(p) {
   if (activeCat !== 'all' && p.catId !== activeCat) return false;
   if (activeVerdict !== 'all') {
     if (!canViewProduct(p)) return false;
-    if (p.v !== activeVerdict) return false;
+    if (activeVerdict === 'natural' || activeVerdict === 'buy') {
+      if (p.v !== 'buy') return false;
+    } else if (p.v !== activeVerdict) return false;
   }
   if (factOnly && (!canViewProduct(p) || !p.didYouKnow)) return false;
   return true;
@@ -1796,6 +1814,8 @@ function render() {
     });
   }
 
+  const chickenBox = document.getElementById('chickenLabelBox');
+  if (chickenBox) chickenBox.style.display = activeCat === 'meat' ? 'block' : 'none';
   const visibleList = list.filter(canViewProduct);
   const lockedInList = list.length - visibleList.length;
   const buy = visibleList.filter(p=>p.v==='buy').length;
@@ -1809,6 +1829,49 @@ function render() {
     info.textContent = `${list.length} products analysed · ${buy} good picks · ${avoid} to avoid${lockedBit}`;
   }
   updateSearchSuggestions();
+}
+
+function productBlob(p) {
+  return [p.name,p.reason,p.warn,p.hl,p.didYouKnow?.text].filter(Boolean).join(' ');
+}
+
+function processingFlags(p) {
+  if (!canViewProduct(p)) return [];
+  const text = productBlob(p);
+  const flags = [];
+  if (/added water|with added water|\bwater injection\b/i.test(text)) flags.push('Added Water');
+  if (/emulsifier|E471|E472|lecithin/i.test(text)) flags.push('Emulsifiers');
+  if (/preservative|calcium propionate|E282|nitrite|nitrate/i.test(text)) flags.push('Preservatives');
+  if (/ultra-processed|maltodextrin|binders/i.test(text)) flags.push('Ultra-Processed');
+  if (p.v === 'buy' && (/100% chicken|one ingredient|nothing else|two ingredients|short recipe|minimal/i.test(text) || flags.length === 0 && /organic|100%/i.test(text))) {
+    flags.unshift('Minimal / Whole Ingredients');
+  }
+  return [...new Set(flags)].slice(0,3);
+}
+
+function flagsHtml(p) {
+  const flags = processingFlags(p);
+  if (!flags.length) return '';
+  return `<div style="display:flex;flex-wrap:wrap;gap:.35rem">${flags.map(f => {
+    const good = f.startsWith('Minimal');
+    return `<span style="font-size:.95rem;font-weight:700;padding:.2rem .5rem;border-radius:9999px;border:1px solid ${good?'#14532d':'#92400e'};background:${good?'#052e16':'#422006'};color:${good?'#86efac':'#fbbf24'}">${escapeHtml(f)}</span>`;
+  }).join('')}</div>`;
+}
+
+function naturalSwaps(p) {
+  if (!canViewProduct(p) || p.v !== 'avoid') return [];
+  return ALL.filter(x => x.catId === p.catId && x.v === 'buy' && canViewProduct(x)).slice(0,3);
+}
+
+function swapButtonsHtml(p) {
+  const swaps = naturalSwaps(p);
+  if (!swaps.length) return '';
+  return `<div style="margin-top:1rem;padding:1rem;background:#052e16;border:1px solid #14532d;border-radius:.75rem">
+    <p style="font-size:.95rem;font-weight:700;color:#4ade80;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.55rem">Natural alternatives</p>
+    <div style="display:flex;flex-direction:column;gap:.45rem">
+      ${swaps.map(s => `<button type="button" class="swap-btn" data-id="${escapeHtml(s.id)}" style="text-align:left;background:#141720;border:1px solid #14532d;color:#86efac;border-radius:.65rem;padding:.65rem .8rem;font-size:1rem;font-weight:600;cursor:pointer">${escapeHtml(s.name)}</button>`).join('')}
+    </div>
+  </div>`;
 }
 
 function card(p) {
@@ -1825,11 +1888,14 @@ function card(p) {
   const ratingHtml = (!locked && p.rating) ? `<span style="font-size:1rem;color:#fbbf24">★ ${p.rating}</span>` : '';
   const dykTheme = (!locked && p.didYouKnow) ? didYouKnowTheme(p.didYouKnow) : null;
   const dykChip = dykTheme ? `<div class="dyk-chip" style="color:${dykTheme.accent};border:1px solid ${dykTheme.border};background:${dykTheme.bg}">${dykTheme.icon} Did you know?</div>` : '';
+  const swapPreview = (!locked && !isBuy) ? naturalSwaps(p)[0] : null;
   const bottomHtml = locked ? '' : (isBuy && p.hl
     ? `<div style="margin-top:.5rem;padding-top:.5rem;border-top:1px solid #1e2230;font-size:1rem;color:#4ade80;font-style:italic">🏆 ${highlightSearchText(p.hl)}</div>`
-    : (!isBuy && p.alts && p.alts.length
+    : (swapPreview
+      ? `<div style="margin-top:.5rem;padding-top:.5rem;border-top:1px solid #1e2230"><p style="font-size:.95rem;color:#cbd5e1;margin-bottom:.2rem">Natural alternative:</p><p style="font-size:1rem;color:#4ade80;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${highlightSearchText(swapPreview.name)}</p></div>`
+      : (!isBuy && p.alts && p.alts.length
       ? `<div style="margin-top:.5rem;padding-top:.5rem;border-top:1px solid #1e2230"><p style="font-size:.95rem;color:#cbd5e1;margin-bottom:.2rem">Try instead:</p><p style="font-size:1rem;color:#4ade80;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${highlightSearchText(p.alts[0])}</p></div>`
-      : ''));
+      : '')));
   const teaser = locked
     ? `<p style="font-size:1rem;color:#cbd5e1;line-height:1.5">Full buy/avoid guide and pack-check tips unlock with Food Truth Full Unlock.</p>`
     : (reason ? `<p style="font-size:1rem;color:#cbd5e1;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${highlightSearchText(reason)}</p>` : '');
@@ -1848,6 +1914,7 @@ function card(p) {
       <p style="font-size:1rem;color:#cbd5e1;margin-top:.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">📍 ${highlightSearchText(p.store)}</p>
     </div>
     ${ratingHtml}
+    ${flagsHtml(p)}
     ${teaser}
     ${dykChip}
     ${bottomHtml}
@@ -2041,8 +2108,10 @@ function openModal(id) {
         <p style="font-size:.95rem;font-weight:700;${isBuy?'color:#4ade80':'color:#f87171'};text-transform:uppercase;letter-spacing:.05em;margin-bottom:.4rem">${isBuy?'Why it\'s worth buying':'Why to avoid'}</p>
         <p style="font-size:1.05rem;color:#e2e8f0;line-height:1.6">${escapeHtml(p.reason||'No details available.')}</p>
       </div>
+      ${flagsHtml(p)}
       ${warnHtml}
       ${dykHtml}
+      ${swapButtonsHtml(p)}
       ${altsHtml}
       ${hlHtml}
       ${evidenceHtml(p)}
@@ -2051,6 +2120,9 @@ function openModal(id) {
 
   const modal = document.getElementById('prodModal');
   document.getElementById('closeProd').addEventListener('click', closeModal);
+  document.querySelectorAll('.swap-btn').forEach(btn => {
+    btn.addEventListener('click', () => openModal(btn.dataset.id));
+  });
   openDialog(modal, document.getElementById('closeProd'));
 }
 
@@ -2197,7 +2269,7 @@ function wireEvents() {
         const v = b.dataset.v;
         const active = v === activeVerdict;
         if (v === 'all') b.style.cssText = `display:flex;align-items:center;gap:.4rem;padding:.45rem .95rem;border-radius:9999px;font-size:1rem;font-weight:600;cursor:pointer;border:1px solid ${active?'#4a4f6a':'#2a2d3e'};background:${active?'#2a2d3e':'#141720'};color:${active?'#fff':'#cbd5e1'};transition:all .15s`;
-        else if (v === 'buy') b.style.cssText = `display:flex;align-items:center;gap:.4rem;padding:.45rem .95rem;border-radius:9999px;font-size:1rem;font-weight:600;cursor:pointer;border:1px solid ${active?'#16a34a':'#14532d'};background:${active?'#15803d':'#141720'};color:${active?'#fff':'#4ade80'};transition:all .15s`;
+        else if (v === 'buy' || v === 'natural') b.style.cssText = `display:flex;align-items:center;gap:.4rem;padding:.45rem .95rem;border-radius:9999px;font-size:1rem;font-weight:600;cursor:pointer;border:1px solid ${active?'#16a34a':'#14532d'};background:${active?'#15803d':'#141720'};color:${active?'#fff':'#4ade80'};transition:all .15s`;
         else b.style.cssText = `display:flex;align-items:center;gap:.4rem;padding:.45rem .95rem;border-radius:9999px;font-size:1rem;font-weight:600;cursor:pointer;border:1px solid ${active?'#dc2626':'#7f1d1d'};background:${active?'#b91c1c':'#141720'};color:${active?'#fff':'#f87171'};transition:all .15s`;
       });
       render();
