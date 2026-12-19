@@ -4258,21 +4258,17 @@ function clearRestoreRequest() {
     localStorage.removeItem(RESTORE_EMAIL_KEY);
   } catch (_) {}
 }
-function parseRestorePaste(raw, fallbackEmail, fallbackChallenge) {
+function parseRestorePaste(raw) {
   const value = String(raw || '').trim();
   try {
     const url = new URL(value);
-    return {
-      email: String(url.searchParams.get('restore_email') || fallbackEmail || '').trim(),
-      token: String(url.searchParams.get('restore_token') || '').trim(),
-      challenge: String(url.searchParams.get('restore_challenge') || fallbackChallenge || '').trim()
-    };
+    const email = String(url.searchParams.get('restore_email') || '').trim();
+    const token = String(url.searchParams.get('restore_token') || '').trim();
+    const challenge = String(url.searchParams.get('restore_challenge') || '').trim();
+    if (!email || !token || !challenge) return null;
+    return { email, token, challenge };
   } catch (_) {
-    return {
-      email: String(fallbackEmail || '').trim(),
-      token: value,
-      challenge: String(fallbackChallenge || '').trim()
-    };
+    return null;
   }
 }
 function showRestoreStatus(message) {
@@ -5200,13 +5196,9 @@ function openPaywallModal(p) {
   });
   document.getElementById('restoreVerifyBtn').addEventListener('click', async () => {
     const status = document.getElementById('restoreStatus');
-    const parsed = parseRestorePaste(
-      document.getElementById('restoreCode').value,
-      document.getElementById('restoreEmail').value.trim() || readRestoreEmail(),
-      restoreChallenge || readRestoreChallenge()
-    );
-    if (!parsed.token || !parsed.challenge || !parsed.email) {
-      status.textContent = 'Paste the full restore link from the email. A token on its own cannot unlock this device.';
+    const parsed = parseRestorePaste(document.getElementById('restoreCode').value);
+    if (!parsed) {
+      status.textContent = 'Paste the full restore link from the email. A token or incomplete paste cannot unlock this device.';
       return;
     }
     status.textContent = 'Checking restore link…';

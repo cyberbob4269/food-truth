@@ -26,6 +26,26 @@ function run() {
     'disallowed origins do not become restore links'
   );
 
+  assert.equal(
+    restoreAppUrl(req({ origin: 'http://food-truth.vercel.app', host: 'food-truth.vercel.app' })),
+    'https://food-truth.vercel.app/',
+    'HTTP origins are upgraded to HTTPS restore links'
+  );
+
+  assert.equal(
+    restoreAppUrl(req({ host: 'food-truth.vercel.app', 'x-forwarded-proto': 'http' })),
+    'https://food-truth.vercel.app/',
+    'host fallback restore links stay HTTPS'
+  );
+
+  process.env.FOODTRUTH_APP_URL = 'http://unlock.example/food-truth';
+  assert.equal(
+    restoreAppUrl(req({ origin: 'https://food-truth.vercel.app', host: 'food-truth.vercel.app' })),
+    'https://food-truth.vercel.app/',
+    'HTTP FOODTRUTH_APP_URL is rejected'
+  );
+  delete process.env.FOODTRUTH_APP_URL;
+
   process.env.FOODTRUTH_APP_URL = 'https://unlock.example/food-truth';
   assert.equal(
     restoreAppUrl(req({ origin: 'https://food-truth.vercel.app', host: 'food-truth.vercel.app' })),

@@ -7,25 +7,33 @@ function normalizeAppUrl(value) {
   return String(value || '').trim().replace(/\/?$/, '/');
 }
 
+function httpsAppUrl(value) {
+  try {
+    const url = new URL(normalizeAppUrl(value));
+    if (url.protocol !== 'https:') return '';
+    return normalizeAppUrl(url.toString());
+  } catch (_) {
+    return '';
+  }
+}
+
 function restoreAppUrl(req) {
-  const override = String(process.env.FOODTRUTH_APP_URL || '').trim();
-  if (override) return normalizeAppUrl(override);
+  const override = httpsAppUrl(process.env.FOODTRUTH_APP_URL || '');
+  if (override) return override;
 
   const origin = String(req?.headers?.origin || '').trim();
   if (origin && req && isAllowedOrigin(req)) {
     try {
       const url = new URL(origin);
       if (url.hostname === 'cyberbob4269.github.io') return PAGES_APP_URL;
-      return `${url.origin}/`;
+      return `https://${url.host}/`;
     } catch (_) {}
   }
 
   const host = String(req?.headers?.host || '').trim();
   if (!origin && host) {
     if (host === 'cyberbob4269.github.io') return PAGES_APP_URL;
-    const protoHeader = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim();
-    const proto = protoHeader === 'http' || protoHeader === 'https' ? protoHeader : 'https';
-    return `${proto}://${host}/`;
+    return `https://${host}/`;
   }
 
   return PAGES_APP_URL;
