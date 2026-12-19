@@ -1835,8 +1835,13 @@ function productBlob(p) {
   return [p.name,p.reason,p.warn,p.hl,p.didYouKnow?.text].filter(Boolean).join(' ');
 }
 
+function flagAsserted(text, pattern) {
+  return new RegExp(`\\b(?:contains?|includes?|still contains?|plus)\\b[^.!?]{0,50}(?:${pattern})|\\b(?:not|does not mean|isn't|is not)\\s+(?:a\\s+)?(?:${pattern})[-\\s]free\\b`, 'i').test(text);
+}
+
 function negated(text, pattern) {
-  return new RegExp(`\\b(?:no|not|without|free of)\\b[^.!?]{0,40}(?:${pattern})|(?:${pattern})[^.!?]{0,20}\\b(?:free|not listed)\\b|\\b(?:nitrite-free|nitrate-free)\\b`, 'i').test(text);
+  if (flagAsserted(text, pattern)) return false;
+  return new RegExp(`\\b(?:no|without|free of)\\b[^.!?]{0,40}(?:${pattern})|(?:${pattern})[-\\s]free\\b|(?:${pattern})[^.!?]{0,20}\\bnot listed\\b`, 'i').test(text);
 }
 
 function processingFlags(p) {
@@ -1862,16 +1867,41 @@ function flagsHtml(p) {
   }).join('')}</div>`;
 }
 
-function foodKind(p) {
-  const text = `${p.name} ${p.brand} ${p.reason || ''}`.toLowerCase();
-  if (/chicken|poultry|hen/.test(text)) return 'chicken';
-  if (/bacon/.test(text)) return 'bacon';
-  if (/mince|beef|steak|burger/.test(text)) return 'beef';
-  if (/sausage|hot dog/.test(text)) return 'sausage';
-  if (/prawn|shrimp/.test(text)) return 'prawn';
-  if (/salmon/.test(text)) return 'salmon';
-  if (/tuna/.test(text)) return 'tuna';
+function kindFromText(text) {
+  const t = String(text || '').toLowerCase();
+  if (/\bhot dogs?\b|\bsausages?\b/.test(t)) return 'sausage';
+  if (/\bbacon\b/.test(t)) return 'bacon';
+  if (/\b(?:chicken|poultry|hens?)\b/.test(t)) return 'chicken';
+  if (/\b(?:mince|beef|steaks?|burgers?)\b/.test(t)) return 'beef';
+  if (/\b(?:prawns?|shrimps?)\b/.test(t)) return 'prawn';
+  if (/\bsalmon\b/.test(t)) return 'salmon';
+  if (/\btuna\b/.test(t)) return 'tuna';
   return '';
+}
+
+function foodKind(p) {
+  const fromName = kindFromText(`${p.name || ''} ${p.brand || ''}`);
+  if (fromName) return fromName;
+  const cat = p.catId || '';
+  if (cat === 'sausages' || cat === 'sausage-rolls') return 'sausage';
+  if (cat === 'bacon') return 'bacon';
+  if (cat === 'burgers') return 'beef';
+  if (cat === 'chicken-soup') return 'chicken';
+  return '';
+}
+
+function altMatchesBuy(alt, buy) {
+  const needle = normaliseSearch(alt);
+  const name = normaliseSearch(buy.name);
+  if (!needle || !name) return false;
+  const altKind = kindFromText(alt);
+  const buyKind = foodKind(buy);
+  if (altKind && buyKind && altKind !== buyKind) return false;
+  if (name.includes(needle) || needle.includes(name)) return true;
+  const altWords = needle.split(' ').filter(w => w.length > 3);
+  if (!altWords.length) return false;
+  const overlap = altWords.filter(w => name.includes(w));
+  return overlap.length >= Math.min(2, altWords.length) && overlap.length / altWords.length >= 0.6;
 }
 
 function naturalSwaps(p) {
@@ -1879,13 +1909,17 @@ function naturalSwaps(p) {
   const buys = ALL.filter(x => x.catId === p.catId && x.v === 'buy' && canViewProduct(x));
   const fromAlts = [];
   (p.alts || []).forEach(alt => {
-    const needle = normaliseSearch(alt);
-    const hit = buys.find(b => normaliseSearch(b.name).includes(needle) || needle.includes(normaliseSearch(b.name)) || normaliseSearch(b.name).split(' ').filter(w => w.length > 3).every(w => needle.includes(w)));
+    const hit = buys.find(b => altMatchesBuy(alt, b));
     if (hit && !fromAlts.includes(hit)) fromAlts.push(hit);
   });
   if (fromAlts.length) return fromAlts.slice(0,3);
   const kind = foodKind(p);
-  return (kind ? buys.filter(b => foodKind(b) === kind) : []).slice(0,3);
+  const sameKind = kind ? buys.filter(b => foodKind(b) === kind) : [];
+  if (sameKind.length) return sameKind.slice(0,3);
+  if (kind === 'sausage') {
+    return ALL.filter(x => x.catId === 'sausages' && x.v === 'buy' && canViewProduct(x)).slice(0,3);
+  }
+  return [];
 }
 
 function swapButtonsHtml(p) {
@@ -2041,7 +2075,7 @@ function openModal(id) {
     openPaywallModal(p);
     return;
   }
-  const chickenProduct = p.catId === 'meat' && /chicken|poultry/i.test(`${p.name} ${p.brand}`);
+  const chickenProduct = p.catId === 'meat' && /\b(?:chicken|poultry)\b/i.test(`${p.name} ${p.brand}`);
   const ins = chickenProduct ? {
     headline:'How to read a chicken label',
     facts:[
