@@ -1,5 +1,5 @@
 const crypto = require('crypto');
-const paid = require('./_lib/paid-catalog');
+const { loadPaidCatalog } = require('./_lib/paid-catalog');
 const { handleOptions, send, readJson, signPayload, unsealPayload, restoreCodeMac } = require('./_lib/http');
 const { stripeClient, sessionIsPaidFoodTruth } = require('./_lib/stripe-foodtruth');
 const { isRestoreChallengeBlocked, recordRestoreFailure, consumeRestoreChallenge } = require('./_lib/restore-store');
@@ -56,6 +56,10 @@ module.exports = async function handler(req, res) {
   } catch (_) {
     return send(res, 503, { error: 'Restore verification is temporarily unavailable' });
   }
+
+  let paid;
+  try { paid = loadPaidCatalog(); }
+  catch (_) { return send(res, 503, { error: 'Unlock verification is not configured' }); }
 
   const unlock = signPayload({
     typ: 'unlock',

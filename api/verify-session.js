@@ -1,4 +1,4 @@
-const paid = require('./_lib/paid-catalog');
+const { loadPaidCatalog } = require('./_lib/paid-catalog');
 const { handleOptions, send, readJson, clientIp, rateLimit, signPayload } = require('./_lib/http');
 const { stripeClient, sessionIsPaidFoodTruth } = require('./_lib/stripe-foodtruth');
 
@@ -21,6 +21,7 @@ module.exports = async function handler(req, res) {
   try {
     const session = await sessionIsPaidFoodTruth(stripe, String(body.session_id || ''));
     if (!session) return send(res, 402, { error: 'Payment could not be verified' });
+    const paid = loadPaidCatalog();
     const token = signPayload({
       typ: 'unlock',
       sid: session.id,

@@ -1,7 +1,8 @@
 const crypto = require('crypto');
-const { handleOptions, send, readJson, clientIp, rateLimit, sealPayload, restoreCodeMac } = require('./_lib/http');
+const { handleOptions, send, readJson, sealRestorePayload, restoreCodeMac } = require('./_lib/http');
 const { stripeClient, findPaidFoodTruthSessionByEmail } = require('./_lib/stripe-foodtruth');
 const { sendRestoreEmail } = require('./_lib/email');
+const { allowRestoreLookup } = require('./_lib/restore-store');
 
 const GENERIC = {
   ok: true,
@@ -15,10 +16,6 @@ function newRestoreToken() {
 module.exports = async function handler(req, res) {
   if (handleOptions(req, res)) return;
   if (req.method !== 'POST') return send(res, 405, { error: 'Method not allowed' });
-  if (!rateLimit(`restore:${clientIp(req)}`, 5, 15 * 60 * 1000)) {
-    return send(res, 429, { error: 'Too many attempts. Try again later.' });
-  }
-
   let body;
   try { body = await readJson(req); }
   catch (_) { return send(res, 400, { error: 'Invalid JSON' }); }
@@ -30,8 +27,11 @@ module.exports = async function handler(req, res) {
   let sid = '';
   let shouldEmail = false;
 
+  let lookupAllowed = false;
+  try { lookupAllowed = await allowRestoreLookup(email); } catch (_) { lookupAllowed = false; }
+
   const stripe = stripeClient();
-  if (stripe && process.env.FOODTRUTH_UNLOCK_HMAC_SECRET && email.includes('@')) {
+  if (lookupAllowed && stripe && process.env.FOODTRUTH_UNLOCK_HMAC_SECRET && email.includes('@')) {
     try {
       const session = await findPaidFoodTruthSessionByEmail(stripe, email);
       if (session) {
@@ -48,7 +48,7 @@ module.exports = async function handler(req, res) {
 
   let challenge = '';
   try {
-    challenge = sealPayload({
+    challenge = sealRestorePayload({
       typ: 'restore',
       email,
       nonce,

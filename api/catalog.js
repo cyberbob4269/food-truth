@@ -1,4 +1,4 @@
-const paid = require('./_lib/paid-catalog');
+const { loadPaidCatalog } = require('./_lib/paid-catalog');
 const { handleOptions, send, bearerToken, verifySignedPayload } = require('./_lib/http');
 const { stripeClient, sessionIsPaidFoodTruth } = require('./_lib/stripe-foodtruth');
 
@@ -17,6 +17,10 @@ module.exports = async function handler(req, res) {
   } catch (_) {
     return send(res, 503, { error: 'Unlock verification is temporarily unavailable' });
   }
+
+  let paid;
+  try { paid = loadPaidCatalog(); }
+  catch (_) { return send(res, 503, { error: 'Unlock verification is not configured' }); }
 
   return send(res, 200, {
     categories: paid.categories,

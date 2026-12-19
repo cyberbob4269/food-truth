@@ -90,14 +90,28 @@ function signPayload(payload) {
   return `${body}.${sig}`;
 }
 
-function sealPayload(payload) {
+const RESTORE_SEAL_BYTES = 2048;
+
+function sealBytes(plain) {
   const secret = hmacSecret();
   if (!secret) throw new Error('missing hmac secret');
   const key = crypto.createHash('sha256').update(`foodtruth-seal:${secret}`).digest();
   const iv = crypto.randomBytes(12);
   const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
-  const encrypted = Buffer.concat([cipher.update(JSON.stringify(payload), 'utf8'), cipher.final()]);
+  const encrypted = Buffer.concat([cipher.update(plain), cipher.final()]);
   return Buffer.concat([iv, cipher.getAuthTag(), encrypted]).toString('base64url');
+}
+
+function sealPayload(payload) {
+  return sealBytes(Buffer.from(JSON.stringify(payload), 'utf8'));
+}
+
+function sealRestorePayload(payload) {
+  const json = Buffer.from(JSON.stringify(payload), 'utf8');
+  if (json.length > RESTORE_SEAL_BYTES) throw new Error('restore payload too large');
+  const padded = Buffer.alloc(RESTORE_SEAL_BYTES, 0x20);
+  json.copy(padded);
+  return sealBytes(padded);
 }
 
 function unsealPayload(token) {
@@ -168,6 +182,7 @@ module.exports = {
   signPayload,
   verifySignedPayload,
   sealPayload,
+  sealRestorePayload,
   unsealPayload,
   restoreCodeMac,
   bearerToken,
