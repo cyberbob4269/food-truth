@@ -123,9 +123,6 @@
     <button class="vpill" type="button" data-v="buy" style="display:flex;align-items:center;gap:.4rem;padding:.45rem .95rem;border-radius:9999px;font-size:1rem;font-weight:600;cursor:pointer;border:1px solid #14532d;background:#141720;color:#4ade80;transition:all .15s">
       ✓ Natural Picks / Buy &nbsp;<span id="cntBuy" style="background:#052e16;color:#4ade80;font-size:.95rem;padding:.1rem .45rem;border-radius:9999px">0</span>
     </button>
-    <button class="vpill" type="button" data-v="natural" style="display:flex;align-items:center;gap:.4rem;padding:.45rem .95rem;border-radius:9999px;font-size:1rem;font-weight:600;cursor:pointer;border:1px solid #14532d;background:#141720;color:#86efac;transition:all .15s">
-      Natural Picks only &nbsp;<span id="cntNatural" style="background:#052e16;color:#86efac;font-size:.95rem;padding:.1rem .45rem;border-radius:9999px">0</span>
-    </button>
     <button class="vpill" type="button" data-v="avoid" style="display:flex;align-items:center;gap:.4rem;padding:.45rem .95rem;border-radius:9999px;font-size:1rem;font-weight:600;cursor:pointer;border:1px solid #7f1d1d;background:#141720;color:#f87171;transition:all .15s">
       ✗ Avoid list &nbsp;<span id="cntAvoid" style="background:#2d0a0a;color:#f87171;font-size:.95rem;padding:.1rem .45rem;border-radius:9999px">0</span>
     </button>
@@ -1478,7 +1475,6 @@ function refreshCounts() {
   document.getElementById('catCountMobile').textContent = CATS.length;
   document.getElementById('cntAll').textContent = ALL.length;
   document.getElementById('cntBuy').textContent = visible.filter(p=>p.v==='buy').length;
-  document.getElementById('cntNatural').textContent = visible.filter(p=>p.v==='buy').length;
   document.getElementById('cntAvoid').textContent = visible.filter(p=>p.v==='avoid').length;
   document.getElementById('cntFacts').textContent = visible.filter(p=>p.didYouKnow).length;
   const lockedWrap = document.getElementById('cntLockedWrap');
@@ -1709,7 +1705,7 @@ function passesActiveFilters(p) {
   if (activeCat !== 'all' && p.catId !== activeCat) return false;
   if (activeVerdict !== 'all') {
     if (!canViewProduct(p)) return false;
-    if (activeVerdict === 'natural' || activeVerdict === 'buy') {
+    if (activeVerdict === 'buy') {
       if (p.v !== 'buy') return false;
     } else if (p.v !== activeVerdict) return false;
   }
@@ -2408,7 +2404,7 @@ function wireEvents() {
         const v = b.dataset.v;
         const active = v === activeVerdict;
         if (v === 'all') b.style.cssText = `display:flex;align-items:center;gap:.4rem;padding:.45rem .95rem;border-radius:9999px;font-size:1rem;font-weight:600;cursor:pointer;border:1px solid ${active?'#4a4f6a':'#2a2d3e'};background:${active?'#2a2d3e':'#141720'};color:${active?'#fff':'#cbd5e1'};transition:all .15s`;
-        else if (v === 'buy' || v === 'natural') b.style.cssText = `display:flex;align-items:center;gap:.4rem;padding:.45rem .95rem;border-radius:9999px;font-size:1rem;font-weight:600;cursor:pointer;border:1px solid ${active?'#16a34a':'#14532d'};background:${active?'#15803d':'#141720'};color:${active?'#fff':'#4ade80'};transition:all .15s`;
+        else if (v === 'buy') b.style.cssText = `display:flex;align-items:center;gap:.4rem;padding:.45rem .95rem;border-radius:9999px;font-size:1rem;font-weight:600;cursor:pointer;border:1px solid ${active?'#16a34a':'#14532d'};background:${active?'#15803d':'#141720'};color:${active?'#fff':'#4ade80'};transition:all .15s`;
         else b.style.cssText = `display:flex;align-items:center;gap:.4rem;padding:.45rem .95rem;border-radius:9999px;font-size:1rem;font-weight:600;cursor:pointer;border:1px solid ${active?'#dc2626':'#7f1d1d'};background:${active?'#b91c1c':'#141720'};color:${active?'#fff':'#f87171'};transition:all .15s`;
       });
       render();
